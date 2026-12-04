@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Colony Manager V13 - STABLE</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #121212;
+            --primary: #0095f6;
+            --text: #ffffff;
+            --border: #262626;
+            --warn: #ffcc00;
+            --danger: #ed4956;
+            --success: #00f28f;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-bottom: 75px;
+            overflow-x: hidden;
+            font-size: 14px;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--bg);
+            display: flex;
+            border-top: 1px solid var(--border);
+            height: 60px;
+            z-index: 1000;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8e8e8e;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--text);
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* Layout */
+        .page {
+            display: none;
+            padding: 20px;
+            max-width: 600px;
+            margin: auto;
+            padding-bottom: 100px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #8e8e8e;
+            margin-left: 2px;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+            -webkit-appearance: none;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary);
+        }
+
+        textarea {
+            height: 90px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        button {
+            font-family: inherit;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: 700;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .btn-sec {
+            background: var(--card);
+            color: white;
+            border: 1px solid var(--border);
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .btn-text-danger {
+            background: transparent;
+            color: var(--danger);
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #000;
+            border: none;
+            padding: 16px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: 800;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        /* Cards & Lists */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .list-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .list-card strong {
+            font-size: 16px;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .list-card p {
+            margin: 0;
+            font-size: 13px;
+            color: #b2b2b2;
+        }
+
+        .list-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .list-item-row:last-child {
+            border-bottom: none;
+        }
+
+        /* Headers */
+        h2 {
+            margin-top: 0;
+            color: var(--primary);
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            color: #888;
+            font-size: 12px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+            margin-top: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Search Results & Checkboxes */
+        .live-res {
+            background: #1f1f1f;
+            padding: 12px;
+            border-bottom: 1px solid #333;
+            cursor: pointer;
+        }
+
+        .live-res:hover {
+            background: #333;
+        }
+
+        .check-box {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #555;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .check-box.checked {
+            background: var(--success);
+            border-color: var(--success);
+            color: black;
+            font-weight: bold;
+        }
+
+        /* Dashboard */
+        .stat-grid {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: 1fr 1fr;
+            margin-bottom: 10px;
+        }
+
+        .stat-grid-3 {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .stat-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .stat-val {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .total-box {
+            border-color: #333;
+            background: #1a1a1a;
+        }
+
+        .total-box .stat-val {
+            color: var(--success);
+        }
+
+        /* Chart */
+        .css-chart {
+            display: flex;
+            align-items: flex-end;
+            height: 150px;
+            gap: 6px;
+            padding-top: 20px;
+            border-bottom: 1px solid #333;
+            margin-top: 10px;
+        }
+
+        .chart-bar-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .chart-bar {
+            width: 100%;
+            background: var(--primary);
+            border-radius: 3px 3px 0 0;
+            transition: height 0.3s;
+            min-height: 2px;
+            opacity: 0.8;
+        }
+
+        .chart-label {
+            font-size: 9px;
+            color: #666;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .chart-val {
+            font-size: 9px;
+            color: #fff;
+            margin-bottom: 3px;
+            font-weight: 600;
+        }
+
+        /* Modal */
+        #profileModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .profile-card {
+            background: #121212;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            animation: slideUp 0.2s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .profile-header {
+            background: var(--primary);
+            padding: 20px;
+            text-align: left;
+            position: relative;
+        }
+
+        .profile-body {
+            padding: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #222;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <svg style="display:none;">
+        <symbol id="i-home" viewBox="0 0 24 24">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+            <path
+                d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+        </symbol>
+        <symbol id="i-book" viewBox="0 0 24 24">
+            <path
+                d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z" />
+        </symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24">
+            <path
+                d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
+        </symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24">
+            <path
+                d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24 1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+        </symbol>
+    </svg>
+
+    <div id="profileModal">
+        <div class="profile-card">
+            <div class="profile-header">
+                <span style="position:absolute; top:15px; right:15px; color:white; font-size:20px; cursor:pointer;"
+                    onclick="closeProfile()">✕</span>
+                <h2 id="viewName" style="color:white; margin:0; border:none;">Name</h2>
+                <span id="viewType"
+                    style="background:rgba(0,0,0,0.3); color:white; padding:4px 10px; border-radius:4px; font-size:11px; display:inline-block; margin-top:8px;">Type</span>
+            </div>
+            <div class="profile-body">
+                <div class="detail-row"><span>ID</span><span style="color:var(--success); cursor:pointer;"
+                        onclick="copyId()"><span id="viewId">-</span> (COPY)</span></div>
+                <div class="detail-row"><span>Address</span><span id="viewLoc">-</span></div>
+                <div id="viewEffortRow">
+                    <div class="detail-row"><span>Waqt</span><span id="viewWaqt" style="color:var(--primary)">-</span>
+                    </div>
+                    <div class="detail-row"><span>Count</span><span id="viewCount">-</span></div>
+                </div>
+                <div id="viewTalbaaStats" class="hidden">
+                    <div class="detail-row"><span>Category</span><span id="viewCat">-</span></div>
+                    <div class="detail-row"><span>Standard</span><span id="viewStd">-</span></div>
+                    <div class="detail-row"><span>Age</span><span id="viewAge">-</span></div>
+                    <div class="detail-row"><span>Connect</span><span id="viewConn">-</span></div>
+                </div>
+                <div class="detail-row" id="viewLinkRow"><span>Linked</span><span id="viewLink">-</span></div>
+                <div class="detail-row"><span>Contact</span><span id="viewContact">-</span></div>
+                <div style="margin-top:15px; background:#1a1a1a; padding:12px; border-radius:8px;">
+                    <span style="color:#666; font-size:10px; text-transform:uppercase;">NOTES</span>
+                    <p id="viewNotes" style="margin:0; font-size:14px; color:#ddd; font-style:italic;">-</p>
+                </div>
+            </div>
+            <div style="padding:20px; border-top:1px solid #222;">
+                <button class="btn-primary" style="margin:0;" onclick="editFromProfile()">EDIT PROFILE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="entry" class="page active">
+        <h2>New Entry</h2>
+        <div class="card">
+            <div class="input-group"><label>Full Name</label><input type="text" id="name" placeholder="Full Name"></div>
+            <div style="display:flex; gap:10px;">
+                <div class="input-group" style="flex:1;"><label>Type</label><select id="type"
+                        onchange="handleTypeChange()">
+                        <option value="Mard">Mard</option>
+                        <option value="Talbaa">Talbaa</option>
+                        <option value="Masturaat">Masturaat</option>
+                    </select></div>
+                <div class="input-group" style="flex:1;"><label id="slot2Label">Waqt</label><select id="slot2Select"
+                        onchange="handleSlot2Change()"></select></div>
+            </div>
+            <div id="effortRow" class="input-group" style="display:flex; gap:10px;">
+                <div class="input-group hidden" id="youthWaqtGroup" style="flex:1;"><label>Waqt (Youth)</label><select
+                        id="youthWaqtSelect"></select></div>
+                <div class="input-group" style="flex:1;"><label>Counter</label><input type="number" id="count"
+                        placeholder="1" value="1" min="1"></div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <div class="input-group" style="flex:1.5;"><label>Building</label><select id="bldgSelect"
+                        onchange="syncWings()"></select></div>
+                <div class="input-group" style="flex:1;"><label>Wing</label><select id="wingSelect"></select></div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <div class="input-group" style="flex:1;"><label>Floor</label><input type="number" id="floor"
+                        placeholder="0"></div>
+                <div class="input-group" style="flex:1;"><label>Flat No</label><input type="text" id="flat"
+                        placeholder="101"></div>
+            </div>
+            <div id="talbaaSection" class="hidden">
+                <div style="display:flex; gap:10px;">
+                    <div class="input-group" style="flex:1;"><label>Standard</label><select id="talbaaStd"></select>
+                    </div>
+                    <div class="input-group" style="flex:1;"><label>Age</label><input type="number" id="talbaaAge"
+                            placeholder="Age"></div>
+                </div>
+                <div class="input-group"><label>Masjid Connect</label><select id="talbaaConn">
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select></div>
+            </div>
+            <div class="input-group" id="contactGroup"><label>Contact</label><input type="text" id="contact"
+                    placeholder="Phone"></div>
+            <div class="input-group hidden" id="linkGroup"><label>Linked ID</label><input type="text" id="linkId"
+                    placeholder="Paste ID..." oninput="fetchAddressFromLink()"></div>
+            <div class="input-group"><label>Notes</label><textarea id="notes" placeholder="Notes..."></textarea></div>
+
+            <input type="hidden" id="editId">
+            <button class="btn-sec hidden" id="promoteBtn" onclick="handlePromote()">PROMOTE MEMBER</button>
+            <button class="btn-primary" id="saveBtn" onclick="processSave()">SAVE ENTRY</button>
+            <button class="btn-text-danger hidden" id="cancelBtn" onclick="resetForm()">CANCEL</button>
+        </div>
+    </div>
+
+    <div id="search" class="page">
+        <h2>Family View</h2>
+        <div class="card">
+            <label>Find Household</label>
+            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                <select id="fBldgSelect" style="flex:1;" onchange="syncFWings()"></select>
+                <select id="fWingSelect" style="flex:0.6;"></select>
+                <input type="text" id="fFlat" placeholder="Flat" style="flex:0.6;">
+            </div>
+            <button class="btn-sec" onclick="searchFamily()">VIEW FAMILY</button>
+        </div>
+        <div id="familyResult"></div>
+
+        <h2 style="margin-top:30px;">Advanced Search</h2>
+        <div class="card">
+            <div class="input-group"><input type="text" id="sName" placeholder="Name..." oninput="handleAdvSearch()">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="sBldg" placeholder="Bldg..." style="flex:1.5;" oninput="handleAdvSearch()">
+                <input type="text" id="sWing" placeholder="Wing" style="flex:1;" oninput="handleAdvSearch()">
+                <input type="text" id="sFlat" placeholder="Flat" style="flex:1;" oninput="handleAdvSearch()">
+            </div>
+            <div class="input-group"><input type="text" id="sNotes" placeholder="Notes or ID..."
+                    oninput="handleAdvSearch()"></div>
+        </div>
+        <div id="searchList" style="margin-top:20px;"></div>
+    </div>
+
+    <div id="tashqeel" class="page">
+        <h2>Tashqeel Book</h2>
+        <div class="card">
+            <label>Create New Jamaat</label>
+            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                <select id="jType" style="flex:1.5;">
+                    <option value="Sheroza">Sheroza (3D)</option>
+                    <option value="Ashra">Ashra (10D)</option>
+                    <option value="Chilla">Chilla (40D)</option>
+                    <option value="4 Maah">4 Maah</option>
+                    <option value="5 Maah">5 Maah</option>
+                    <option value="Sheroza (F)">Sheroza (F)</option>
+                    <option value="Ashra (F)">Ashra (F)</option>
+                    <option value="Chilla (F)">Chilla (F)</option>
+                    <option value="2 Maah (F)">2 Maah (F)</option>
+                </select>
+                <input type="date" id="jDate" style="flex:1;">
+            </div>
+            <button class="btn-primary" onclick="createJamaat()">CREATE</button>
+        </div>
+        <h3>ACTIVE JAMAATS</h3>
+        <div id="jamaatList"></div>
+        <h3>HISTORY</h3>
+        <div id="jamaatHistory"></div>
+    </div>
+
+    <div id="jamaatDetail" class="page">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h2 id="jdTitle" style="margin:0;">Jamaat</h2>
+            <button class="btn-sec" style="width:auto; padding:8px 15px; margin:0;"
+                onclick="closeJamaatDetail()">BACK</button>
+        </div>
+
+        <div class="card">
+            <label>Add Member (Search)</label>
+            <div class="input-group"><input type="text" id="jdName" placeholder="Name..." oninput="handleJDSearch()">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="jdBldg" placeholder="Bldg..." style="flex:1.5;" oninput="handleJDSearch()">
+                <input type="text" id="jdWing" placeholder="Wing" style="flex:1;" oninput="handleJDSearch()">
+                <input type="text" id="jdFlat" placeholder="Flat" style="flex:1;" oninput="handleJDSearch()">
+            </div>
+            <div id="jdSearchResults"
+                style="max-height:150px; overflow-y:auto; margin-top:5px; border-top:1px solid #333;"></div>
+        </div>
+
+        <label style="margin-bottom:10px; display:block;">Members List</label>
+        <div id="jdMemberList"></div>
+        <button class="btn-success" id="jdCompleteBtn" onclick="completeJamaat()">COMPLETE JAMAAT</button>
+    </div>
+
+    <div id="stats" class="page">
+        <div style="text-align: right; margin-bottom: 10px;">
+            <span id="lastBackupDisplay" style="font-size: 10px; color: #666; text-transform: uppercase;">Backup:
+                Never</span>
+        </div>
+        <div class="card">
+            <label>Monthly Progress</label>
+            <select id="chartEffortType" onchange="renderChart()" style="margin-bottom:10px;">
+                <option value="Mard">Mard</option>
+                <option value="Masturaat">Masturaat</option>
+                <option value="Talbaa">Talbaa</option>
+            </select>
+            <div id="chartContainer" class="css-chart"></div>
+        </div>
+
+        <h2>Dashboard</h2>
+        <div class="stat-grid">
+            <div class="stat-box" onclick="drillDown('waqt', '5 Maah', 'Mard')"><span class="stat-val"
+                    id="m_5m">0</span><span class="stat-label">5 MAAH</span></div>
+            <div class="stat-box" onclick="drillDown('waqt', '4 Maah', 'Mard')"><span class="stat-val"
+                    id="m_4m">0</span><span class="stat-label">4 MAAH</span></div>
+        </div>
+        <div class="stat-grid">
+            <div class="stat-box" onclick="drillDown('waqt', 'Chilla', 'Mard')"><span class="stat-val"
+                    id="m_ch">0</span><span class="stat-label">CHILLA</span></div>
+            <div class="stat-box" onclick="drillDown('waqt', 'Ashra', 'Mard')"><span class="stat-val"
+                    id="m_as">0</span><span class="stat-label">ASHRA</span></div>
+        </div>
+        <div class="stat-grid-3">
+            <div class="stat-box" onclick="drillDown('waqt', 'Sheroza', 'Mard')"><span class="stat-val"
+                    id="m_sh">0</span><span class="stat-label">SHEROZA</span></div>
+            <div class="total-box stat-box" onclick="drillDown('type', 'Mard')"><span class="stat-val"
+                    id="m_total">0</span><span class="stat-label">TOTAL</span></div>
+        </div>
+
+        <h3 style="margin-top:20px;">TALBAA</h3>
+        <div class="stat-grid">
+            <div class="stat-box" onclick="drillDown('talbaaCat', 'Kid', 'Talbaa')"><span class="stat-val"
+                    id="t_kids">0</span><span class="stat-label">KIDS</span></div>
+            <div class="stat-box" onclick="drillDown('talbaaCat', 'Youth', 'Talbaa')"><span class="stat-val"
+                    id="t_youth">0</span><span class="stat-label">YOUTH</span></div>
+        </div>
+        <div class="stat-grid">
+            <div class="stat-box" onclick="drillDown('waqt', '4 Maah', 'Talbaa')"><span class="stat-val"
+                    id="t_4m">0</span><span class="stat-label">4 MAAH</span></div>
+            <div class="stat-box" onclick="drillDown('waqt', 'Chilla', 'Talbaa')"><span class="stat-val"
+                    id="t_ch">0</span><span class="stat-label">CHILLA</span></div>
+        </div>
+        <div class="stat-grid-3">
+            <div class="stat-box" onclick="drillDown('waqt', 'Ashra', 'Talbaa')"><span class="stat-val"
+                    id="t_as">0</span><span class="stat-label">ASHRA</span></div>
+            <div class="stat-box" onclick="drillDown('waqt', 'Sheroza', 'Talbaa')"><span class="stat-val"
+                    id="t_sh">0</span><span class="stat-label">SHEROZA</span></div>
+            <div class="total-box stat-box" onclick="drillDown('type', 'Talbaa')"><span class="stat-val"
+                    id="t_total">0</span><span class="stat-label">TOTAL</span></div>
+        </div>
+
+        <h3 style="margin-top:20px;">MASTURAAT</h3>
+        <div class="stat-grid">
+            <div class="stat-box" onclick="drillDown('waqt', '2 Maah', 'Masturaat')"><span class="stat-val"
+                    id="ms_2m">0</span><span class="stat-label">2 MAAH</span></div>
+            <div class="stat-box" onclick="drillDown('waqt', 'Chilla', 'Masturaat')"><span class="stat-val"
+                    id="ms_ch">0</span><span class="stat-label">CHILLA</span></div>
+        </div>
+        <div class="stat-grid">
+            <div class="stat-box" onclick="drillDown('waqt', 'Ashra', 'Masturaat')"><span class="stat-val"
+                    id="ms_as">0</span><span class="stat-label">ASHRA</span></div>
+            <div class="total-box stat-box" onclick="drillDown('type', 'Masturaat')"><span class="stat-val"
+                    id="ms_total">0</span><span class="stat-label">TOTAL</span></div>
+        </div>
+    </div>
+
+    <div id="drillDownList" class="page">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h2 id="listTitle" style="margin:0; color:var(--primary);">Results</h2>
+            <button class="btn-sec" style="width:auto; margin:0; padding:8px 16px;"
+                onclick="navTo('stats', document.querySelectorAll('.nav-item')[3])">BACK</button>
+        </div>
+        <div id="listContent"></div>
+    </div>
+
+    <div id="admin" class="page">
+        <h2>Settings</h2>
+        <div class="card">
+            <label>Manage Buildings</label>
+            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                <input type="text" id="newBldg" placeholder="Name">
+                <input type="text" id="newWings" placeholder="Wings (A, B)">
+            </div>
+            <button class="btn-primary" onclick="addBuilding()">ADD BUILDING</button>
+            <div id="bldgList" style="margin-top:20px; border-top:1px solid #333;"></div>
+        </div>
+        <div class="card">
+            <label>Data Management</label>
+            <button class="btn-sec" onclick="exportData()">EXPORT BACKUP (.JSON)</button>
+            <button class="btn-sec" onclick="exportCSV()">EXPORT EXCEL (.CSV)</button>
+            <input type="file" id="importFile" class="hidden" onchange="importData(event)">
+            <button class="btn-sec" onclick="document.getElementById('importFile').click()">IMPORT BACKUP</button>
+            <button class="btn-text-danger" style="width:100%; margin-top:15px;" id="resetBtn"
+                onclick="handleWipeData()">RESET ALL DATA</button>
+        </div>
+    </div>
+
+    <nav>
+        <div class="nav-item active" onclick="navTo('entry', this)"><svg class="icon">
+                <use href="#icon-home"></use>
+            </svg></div>
+        <div class="nav-item" onclick="navTo('search', this)"><svg class="icon">
+                <use href="#icon-search"></use>
+            </svg></div>
+        <div class="nav-item" onclick="navTo('tashqeel', this)"><svg class="icon">
+                <use href="#icon-book"></use>
+            </svg></div>
+        <div class="nav-item" onclick="navTo('stats', this)"><svg class="icon">
+                <use href="#icon-chart"></use>
+            </svg></div>
+        <div class="nav-item" onclick="navTo('admin', this)"><svg class="icon">
+                <use href="#icon-settings"></use>
+            </svg></div>
+    </nav>
+
+    <svg style="display:none;">
+        <symbol id="icon-home" viewBox="0 0 24 24">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+        </symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24">
+            <path
+                d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+        </symbol>
+        <symbol id="icon-book" viewBox="0 0 24 24">
+            <path
+                d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z" />
+        </symbol>
+        <symbol id="icon-chart" viewBox="0 0 24 24">
+            <path
+                d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
+        </symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24">
+            <path
+                d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24 1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+        </symbol>
+    </svg>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('COLONY_DATA_V6')) || [];
+        let config = JSON.parse(localStorage.getItem('COLONY_CONFIG_V6')) || { buildings: [] };
+        let jamaats = JSON.parse(localStorage.getItem('COLONY_JAMAATS_V6')) || [];
+        let currentViewId = null, activeJamaatId = null, currentChart = null;
+
+        window.onload = () => {
+            document.getElementById('jDate').value = new Date().toISOString().split('T')[0];
+            handleTypeChange(); loadDropdowns(); updateStats(); initStandards(); updateBackupDisplay(); renderJamaats(); renderBuildingList();
+        };
+
+        function initStandards() { document.getElementById('talbaaStd').innerHTML = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th", "FY", "SY", "TY", "PG-1", "PG-2"].map(s => `<option value="${s}">${s}</option>`).join(''); }
+
+        // --- SORTING FIXED (Natural) ---
+        function smartSort(a, b) {
+            if (a.bldg !== b.bldg) return a.bldg.localeCompare(b.bldg);
+            if (a.wing !== b.wing) return (a.wing || "").localeCompare(b.wing || "", undefined, { numeric: true, sensitivity: 'base' });
+            if (parseInt(a.floor) !== parseInt(b.floor)) return (parseInt(a.floor) || 0) - (parseInt(b.floor) || 0);
+            return a.flat.localeCompare(b.flat, undefined, { numeric: true, sensitivity: 'base' });
+        }
+
+        // --- TASHQEEL ---
+        function createJamaat() {
+            const type = document.getElementById('jType').value;
+            const date = document.getElementById('jDate').value;
+            if (!date) return alert("Select Date");
+            jamaats.push({ id: "J-" + Date.now(), type, date, members: [], completed: false });
+            saveJamaats(); renderJamaats();
+        }
+        function deleteJamaat(id) {
+            if (confirm("DELETE JAMAAT?")) { jamaats = jamaats.filter(j => j.id !== id); saveJamaats(); renderJamaats(); }
+        }
+        function renderJamaats() {
+            const act = document.getElementById('jamaatList'), hist = document.getElementById('jamaatHistory');
+            act.innerHTML = ''; hist.innerHTML = '';
+            jamaats.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(j => {
+                const html = `
+                    <div class="list-card" onclick="openJamaatDetail('${j.id}')">
+                        <div style="display:flex; justify-content:space-between;">
+                            <div><strong>${j.type}</strong><p>${j.date} • ${j.members.length} Members</p></div>
+                            <button class="btn-danger" style="padding:5px 10px;" onclick="event.stopPropagation(); deleteJamaat('${j.id}')">DELETE</button>
+                        </div>
+                    </div>`;
+                if (j.completed) hist.innerHTML += html; else act.innerHTML += html;
+            });
+            if (!act.innerHTML) act.innerHTML = '<p style="color:#666; text-align:center;">No Active Jamaats</p>';
+        }
+        function openJamaatDetail(id) {
+            activeJamaatId = id; const j = jamaats.find(x => x.id === id);
+            document.getElementById('jdTitle').innerText = j.type;
+            ['jdName', 'jdBldg', 'jdWing', 'jdFlat'].forEach(i => document.getElementById(i).value = '');
+            document.getElementById('jdSearchResults').innerHTML = '';
+            document.getElementById('jdCompleteBtn').style.display = j.completed ? 'none' : 'block';
+            renderJamaatMembers(); navToPage('jamaatDetail');
+        }
+        function handleJDSearch() {
+            const n = val('jdName'), b = val('jdBldg'), w = val('jdWing'), f = val('jdFlat');
+            const box = document.getElementById('jdSearchResults'); box.innerHTML = '';
+            if (!n && !b && !w && !f) return;
+            const hits = db.filter(r => (!n || r.name.toLowerCase().includes(n)) && (!b || r.bldg.toLowerCase().includes(b)) && (!w || (r.wing && r.wing.toLowerCase().includes(w))) && (!f || r.flat.toLowerCase().includes(f))).slice(0, 10);
+            if (!hits.length) box.innerHTML = '<div style="padding:10px; color:#666;">No matches</div>';
+            hits.forEach(p => box.innerHTML += `<div class="live-res" onclick="addJMember('${p.id}')"><strong>${p.name}</strong> <small>(${p.type})</small><br><span style="color:#888; font-size:11px;">${p.bldg} ${p.wing ? p.wing : ''} - ${p.flat}</span></div>`);
+        }
+        function addJMember(id) {
+            const j = jamaats.find(x => x.id === activeJamaatId);
+            if (j.members.find(m => m.id === id)) return alert("Already added");
+            const p = db.find(x => x.id === id);
+            j.members.push({ id: p.id, name: p.name, done: false });
+            saveJamaats(); document.getElementById('jdSearchResults').innerHTML = '';
+            ['jdName', 'jdBldg', 'jdWing', 'jdFlat'].forEach(i => document.getElementById(i).value = '');
+            renderJamaatMembers();
+        }
+        function removeJMember(mid) {
+            const j = jamaats.find(x => x.id === activeJamaatId); if (j.completed) return;
+            j.members = j.members.filter(m => m.id !== mid); saveJamaats(); renderJamaatMembers();
+        }
+        function renderJamaatMembers() {
+            const j = jamaats.find(x => x.id === activeJamaatId);
+            const list = document.getElementById('jdMemberList'); list.innerHTML = '';
+            j.members.forEach(m => {
+                const del = j.completed ? '' : `<button class="btn-text-danger" onclick="removeJMember('${m.id}')">REMOVE</button>`;
+                list.innerHTML += `<div class="check-row"><div style="flex:1; cursor:pointer;" onclick="viewProfile('${m.id}')"><strong>${m.name}</strong></div><div style="display:flex; align-items:center;">${del}<div class="check-box ${m.done ? 'checked' : ''}" onclick="toggleJMember('${m.id}')">✓</div></div></div>`;
+            });
+        }
+        function toggleJMember(mid) {
+            const j = jamaats.find(x => x.id === activeJamaatId); if (j.completed) return;
+            const m = j.members.find(x => x.id === mid); m.done = !m.done; saveJamaats(); renderJamaatMembers();
+        }
+        function completeJamaat() {
+            const j = jamaats.find(x => x.id === activeJamaatId);
+            if (!confirm("FINALIZE JAMAAT? This will update stats.")) return;
+            const ranks = { 'None': 0, 'Sheroza': 1, 'Ashra': 2, 'Chilla': 3, '4 Maah': 4, '5 Maah': 5, '2 Maah': 4 };
+            j.members.forEach(m => {
+                if (m.done) {
+                    const p = db.find(x => x.id === m.id);
+                    if (p) {
+                        p.count = (parseInt(p.count) || 0) + 1;
+                        let clean = j.type.replace(" (F)", ""); if (j.type.includes("Sheroza")) clean = "Sheroza";
+                        if (ranks[clean] > (ranks[p.waqt] || 0)) { p.waqt = clean; p.count = 1; }
+                    }
+                }
+            });
+            j.completed = true; saveJamaats(); saveDB(); renderJamaats(); closeJamaatDetail();
+        }
+
+        // --- CORE ---
+        function val(id) { return document.getElementById(id).value.toLowerCase().trim(); }
+        function saveDB() { localStorage.setItem('COLONY_DATA_V6', JSON.stringify(db)); }
+        function saveConfig() { localStorage.setItem('COLONY_CONFIG_V6', JSON.stringify(config)); }
+        function saveJamaats() { localStorage.setItem('COLONY_JAMAATS_V6', JSON.stringify(jamaats)); }
+        function navTo(page, el) { document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); el.classList.add('active'); navToPage(page); }
+        function navToPage(page) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(page).classList.add('active'); if (page === 'stats') { updateStats(); renderChart(); } }
+
+        function handlePromote() {
+            const cat = document.getElementById('slot2Select').value;
+            if (cat === 'Kid' && confirm("Promote to YOUTH?")) { document.getElementById('slot2Select').value = 'Youth'; handleSlot2Change(); }
+            else if (cat === 'Youth' && confirm("Promote to MARD?")) { document.getElementById('type').value = 'Mard'; handleTypeChange(); document.getElementById('slot2Select').value = 'None'; }
+            document.getElementById('promoteBtn').classList.add('hidden');
+        }
+
+        function handleTypeChange() {
+            const type = document.getElementById('type').value; const slot2 = document.getElementById('slot2Select');
+            const talbaaSec = document.getElementById('talbaaSection'); const contact = document.getElementById('contactGroup'); const link = document.getElementById('linkGroup');
+            talbaaSec.classList.add('hidden'); contact.classList.remove('hidden'); link.classList.add('hidden');
+            let opts = [];
+            if (type === 'Talbaa') { document.getElementById('slot2Label').innerText = "Category"; opts = ['Kid', 'Youth']; talbaaSec.classList.remove('hidden'); link.classList.remove('hidden'); }
+            else { document.getElementById('slot2Label').innerText = "Waqt"; opts = type === 'Masturaat' ? ['None', 'Sheroza', 'Ashra', 'Chilla', '2 Maah'] : ['None', 'Sheroza', 'Ashra', 'Chilla', '4 Maah', '5 Maah']; if (type === 'Masturaat') { contact.classList.add('hidden'); link.classList.remove('hidden'); } }
+            slot2.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join(''); handleSlot2Change();
+        }
+        function handleSlot2Change() {
+            const type = document.getElementById('type').value; const val = document.getElementById('slot2Select').value;
+            const row = document.getElementById('effortRow'); const youthGrp = document.getElementById('youthWaqtGroup');
+            youthGrp.classList.add('hidden'); row.classList.remove('hidden');
+            if (type === 'Talbaa') { if (val === 'Kid') row.classList.add('hidden'); else { youthGrp.classList.remove('hidden'); document.getElementById('youthWaqtSelect').innerHTML = ['None', 'Sheroza', 'Ashra', 'Chilla', '4 Maah'].map(o => `<option value="${o}">${o}</option>`).join(''); } }
+        }
+        function processSave() {
+            const name = val('name'), bldg = document.getElementById('bldgSelect').value, flat = val('flat');
+            if (!name || !bldg || !flat) return alert("Missing Info");
+            const type = document.getElementById('type').value;
+            let waqt = type === 'Talbaa' && document.getElementById('slot2Select').value === 'Youth' ? document.getElementById('youthWaqtSelect').value : document.getElementById('slot2Select').value;
+            if (type === 'Talbaa' && document.getElementById('slot2Select').value === 'Kid') waqt = "N/A";
+            const id = document.getElementById('editId').value || "M-" + Date.now().toString().slice(-6);
+            const entry = {
+                id, name: document.getElementById('name').value, type, bldg, wing: document.getElementById('wingSelect').value, floor: document.getElementById('floor').value, flat: document.getElementById('flat').value,
+                waqt, count: document.getElementById('count').value, contact: document.getElementById('contact').value, linkId: document.getElementById('linkId').value, notes: document.getElementById('notes').value,
+                talbaaCat: type === 'Talbaa' ? document.getElementById('slot2Select').value : '', talbaaStd: document.getElementById('talbaaStd').value, talbaaAge: document.getElementById('talbaaAge').value, talbaaConn: document.getElementById('talbaaConn').value, timestamp: new Date().toISOString()
+            };
+            const idx = db.findIndex(r => r.id === id); if (idx > -1) db[idx] = entry; else db.push(entry);
+            saveDB(); resetForm(); updateStats(); alert("Saved!");
+        }
+        function viewProfile(id) {
+            const r = db.find(x => x.id === id); if (!r) return;
+            document.getElementById('viewName').innerText = r.name; document.getElementById('viewType').innerText = r.type; document.getElementById('viewId').innerText = r.id; document.getElementById('viewLoc').innerText = `${r.bldg} ${r.wing ? r.wing : ''}, ${r.flat}`;
+            const eff = document.getElementById('viewEffortRow'); const tal = document.getElementById('viewTalbaaStats');
+            if (r.type === 'Talbaa') {
+                tal.classList.remove('hidden'); eff.classList.remove('hidden'); document.getElementById('viewCat').innerText = r.talbaaCat; document.getElementById('viewStd').innerText = r.talbaaStd; document.getElementById('viewAge').innerText = r.talbaaAge; document.getElementById('viewConn').innerText = r.talbaaConn;
+                if (r.talbaaCat === 'Kid') eff.classList.add('hidden'); else { document.getElementById('viewWaqt').innerText = r.waqt; document.getElementById('viewCount').innerText = r.count; }
+            } else { tal.classList.add('hidden'); eff.classList.remove('hidden'); document.getElementById('viewWaqt').innerText = r.waqt; document.getElementById('viewCount').innerText = r.count; }
+            document.getElementById('viewLink').innerText = r.linkId || '-'; document.getElementById('viewLinkRow').classList.toggle('hidden', r.type === 'Mard'); document.getElementById('viewContact').innerText = r.contact; document.getElementById('viewNotes').innerText = r.notes;
+            document.getElementById('profileModal').style.display = 'flex'; currentViewId = id;
+        }
+        function editFromProfile() { closeProfile(); triggerEdit(currentViewId); }
+        function closeProfile() { document.getElementById('profileModal').style.display = 'none'; }
+        function closeJamaatDetail() { navTo('tashqeel', document.querySelectorAll('.nav-item')[2]); renderJamaats(); }
+        function triggerEdit(id) {
+            const r = db.find(x => x.id === id); if (!r) return;
+            navTo('entry', document.querySelectorAll('.nav-item')[0]);
+            document.getElementById('editId').value = r.id; document.getElementById('name').value = r.name; document.getElementById('type').value = r.type; handleTypeChange();
+            setTimeout(() => {
+                if (r.type === 'Talbaa') { document.getElementById('slot2Select').value = r.talbaaCat; handleSlot2Change(); if (r.talbaaCat === 'Youth') document.getElementById('youthWaqtSelect').value = r.waqt; document.getElementById('talbaaStd').value = r.talbaaStd; document.getElementById('talbaaAge').value = r.talbaaAge; selectConn(r.talbaaConn); document.getElementById('promoteBtn').classList.remove('hidden'); }
+                else document.getElementById('slot2Select').value = r.waqt;
+                document.getElementById('count').value = r.count; document.getElementById('bldgSelect').value = r.bldg; syncWings(); document.getElementById('wingSelect').value = r.wing; document.getElementById('floor').value = r.floor; document.getElementById('flat').value = r.flat; document.getElementById('contact').value = r.contact; document.getElementById('linkId').value = r.linkId; document.getElementById('notes').value = r.notes;
+            }, 50);
+            document.getElementById('formHeader').innerText = "Edit Entry"; document.getElementById('saveBtn').innerText = "Update"; document.getElementById('cancelBtn').classList.remove('hidden'); closeProfile();
+        }
+        function handleAdvSearch() {
+            const n = val('sName'), b = val('sBldg'), w = val('sWing'), f = val('sFlat'), note = val('sNotes');
+            const res = db.filter(r => (!n || r.name.toLowerCase().includes(n)) && (!b || r.bldg.toLowerCase().includes(b)) && (!w || (r.wing && r.wing.toLowerCase().includes(w))) && (!f || r.flat.toLowerCase().includes(f)) && (!note || r.notes.toLowerCase().includes(note) || r.id.toLowerCase().includes(note)));
+            document.getElementById('searchList').innerHTML = res.map(r => `<div class="list-card" onclick="viewProfile('${r.id}')"><strong>${r.name}</strong> <p>${r.bldg} ${r.wing ? r.wing : ''} - ${r.flat}</p></div>`).join('');
+        }
+        function searchFamily() {
+            const b = document.getElementById('fBldgSelect').value; const w = document.getElementById('fWingSelect').value; const f = val('fFlat');
+            const mems = db.filter(r => r.bldg === b && r.wing === w && r.flat.toLowerCase() === f);
+            document.getElementById('familyResult').innerHTML = mems.length ? `<div class="family-card"><h3 style="margin-top:0;">${b} ${w} - ${f}</h3>` + mems.map(m => `<div class="family-member" onclick="viewProfile('${m.id}')"><div><strong style="font-size:15px; display:block; color:#fff;">${m.name}</strong><small style="color:var(--primary)">${m.type} - ${m.waqt || m.talbaaCat}</small></div></div>`).join('') + `</div>` : '<p style="text-align:center;color:#666;">No members.</p>';
+        }
+        function drillDown(field, val, type) {
+            const res = db.filter(r => r[field] === val && (!type || r.type === type)).sort(smartSort);
+            document.getElementById('listTitle').innerText = val; let html = "";
+            res.forEach(r => { html += `<div class="list-card" onclick="viewProfile('${r.id}')"><strong>${r.name}</strong><p>${r.floor} Floor, Flat ${r.flat}</p></div>`; });
+            document.getElementById('listContent').innerHTML = html || "<p style='text-align:center; color:#888;'>Empty</p>"; navToPage('drillDownList');
+        }
+        function renderBuildingList() {
+            const list = document.getElementById('bldgList'); list.innerHTML = '';
+            config.buildings.forEach((b, idx) => { list.innerHTML += `<div class="list-item-row"><div><strong>${b.name}</strong> <small style="color:#666;">(${b.wings.join(', ')})</small></div><button class="btn-text-danger" onclick="deleteBuilding(${idx})">DELETE</button></div>`; });
+        }
+        function addBuilding() {
+            const name = val('newBldg'); const wings = document.getElementById('newWings').value.split(',').map(w => w.trim()).filter(w => w);
+            if (!name) return alert("Enter Name");
+            if (config.buildings.find(b => b.name.toLowerCase() === name)) return alert("Exists!");
+            config.buildings.push({ name, wings }); saveConfig(); document.getElementById('newBldg').value = ''; document.getElementById('newWings').value = '';
+        }
+        function deleteBuilding(idx) { if (confirm("Delete building?")) { config.buildings.splice(idx, 1); saveConfig(); } }
+        function saveConfig() { localStorage.setItem('COLONY_CONFIG_V6', JSON.stringify(config)); renderBuildingList(); loadDropdowns(); }
+        function loadDropdowns() {
+            const html = config.buildings.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+            document.getElementById('bldgSelect').innerHTML = html; document.getElementById('fBldgSelect').innerHTML = html; syncWings(); syncFWings();
+        }
+        function syncWings() { const b = config.buildings.find(x => x.name === document.getElementById('bldgSelect').value); if (b) document.getElementById('wingSelect').innerHTML = b.wings.map(w => `<option value="${w}">${w}</option>`).join(''); }
+        function syncFWings() { const b = config.buildings.find(x => x.name === document.getElementById('fBldgSelect').value); if (b) document.getElementById('fWingSelect').innerHTML = b.wings.map(w => `<option value="${w}">${w}</option>`).join(''); }
+        function selectConn(v) { document.getElementById('talbaaConn').value = v; document.querySelectorAll('.radio-opt').forEach(x => x.classList.remove('selected')); document.getElementById('conn' + v).classList.add('selected'); }
+        function updateStats() {
+            const set = (id, v) => document.getElementById(id).innerText = v;
+            const cnt = (t, w) => db.filter(r => r.type === t && r.waqt === w).length;
+            const cntCat = (c) => db.filter(r => r.talbaaCat === c).length;
+            set('m_5m', cnt('Mard', '5 Maah')); set('m_4m', cnt('Mard', '4 Maah')); set('m_ch', cnt('Mard', 'Chilla')); set('m_as', cnt('Mard', 'Ashra')); set('m_sh', cnt('Mard', 'Sheroza')); set('m_total', db.filter(r => r.type === 'Mard').length);
+            set('t_kids', cntCat('Kid')); set('t_youth', cntCat('Youth')); set('t_4m', cnt('Talbaa', '4 Maah')); set('t_ch', cnt('Talbaa', 'Chilla')); set('t_as', cnt('Talbaa', 'Ashra')); set('t_sh', cnt('Talbaa', 'Sheroza')); set('t_total', db.filter(r => r.type === 'Talbaa').length);
+            set('ms_2m', cnt('Masturaat', '2 Maah')); set('ms_ch', cnt('Masturaat', 'Chilla')); set('ms_as', cnt('Masturaat', 'Ashra')); set('ms_total', db.filter(r => r.type === 'Masturaat').length);
+            renderChart();
+        }
+        function renderChart() {
+            const type = document.getElementById('chartEffortType').value; const con = document.getElementById('chartContainer'); con.innerHTML = '';
+            const now = new Date(); let max = 0; const data = [];
+            for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); const count = db.filter(r => r.timestamp && r.type === type && new Date(r.timestamp).getMonth() === d.getMonth()).length; if (count > max) max = count; data.push({ l: d.toLocaleString('default', { month: 'short' }), v: count }); }
+            data.forEach(d => { const h = max > 0 ? (d.v / max) * 100 : 2; con.innerHTML += `<div class="chart-bar-wrap"><div class="chart-val">${d.v}</div><div class="chart-bar" style="height:${h}%"></div><div class="chart-label">${d.l}</div></div>`; });
+        }
+        function updateBackupDisplay() { const l = localStorage.getItem('COLONY_LAST_BACKUP'); if (l) document.getElementById('lastBackupDisplay').innerText = "Backup: " + l; }
+        function exportData() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ db, config, jamaats })], { type: "application/json" })); a.download = `Colony_Backup_${new Date().toLocaleDateString()}.json`; a.click(); localStorage.setItem('COLONY_LAST_BACKUP', new Date().toLocaleString()); updateBackupDisplay(); }
+        function exportCSV() { let csv = "ID,Name,Type,Waqt,Count,Building,Wing,Flat,Contact\n"; db.forEach(r => { csv += `"${r.id}","${r.name}","${r.type}","${r.waqt}","${r.count}","${r.bldg}","${r.wing}","${r.flat}","${r.contact}"\n`; }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = "Colony_Data.csv"; a.click(); }
+        function importData(e) { const r = new FileReader(); r.onload = (ev) => { const d = JSON.parse(ev.target.result); if (d.db) { db = d.db; config = d.config; jamaats = d.jamaats || []; saveDB(); saveConfig(); saveJamaats(); location.reload(); } }; r.readAsText(e.target.files[0]); }
+        function copyId() { navigator.clipboard.writeText(document.getElementById('viewId').innerText).then(() => alert("ID Copied")); }
+        function fetchAddressFromLink() {
+            const p = db.find(x => x.id === document.getElementById('linkId').value.trim());
+            const msg = document.getElementById('linkMsg');
+            if (p) { document.getElementById('bldgSelect').value = p.bldg; syncWings(); document.getElementById('wingSelect').value = p.wing; document.getElementById('floor').value = p.floor; document.getElementById('flat').value = p.flat; msg.innerText = `Linked: ${p.name}`; msg.style.display = 'block'; } else msg.style.display = 'none';
+        }
+        let rC = 0, rI = null;
+        function handleWipeData() {
+            const b = document.getElementById('resetBtn');
+            if (!b.dataset.stage || b.dataset.stage === "0") {
+                if (confirm("WIPE ALL DATA?")) { b.dataset.stage = "1"; b.disabled = true; rC = 5; rI = setInterval(() => { rC--; b.innerText = `Wait ${rC}s...`; if (rC <= 0) { clearInterval(rI); b.disabled = false; b.style.color = "var(--danger)"; b.innerText = "CONFIRM DELETE"; } }, 1000); }
+            } else if (b.dataset.stage === "1") { localStorage.clear(); location.reload(); }
+        }
+        function smartSort(a, b) {
+            if (a.bldg !== b.bldg) return a.bldg.localeCompare(b.bldg);
+            if (a.wing !== b.wing) return (a.wing || "").localeCompare(b.wing || "", undefined, { numeric: true, sensitivity: 'base' });
+            if (parseInt(a.floor) !== parseInt(b.floor)) return (parseInt(a.floor) || 0) - (parseInt(b.floor) || 0);
+            return a.flat.localeCompare(b.flat, undefined, { numeric: true, sensitivity: 'base' });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,306 @@
+/* ---------- Media scales to fit (all sizes) ---------- */
+img,
+video,
+canvas,
+iframe,
+embed,
+object {
+  max-width: 100%;
+}
+img,
+video,
+canvas {
+  height: auto;
+}
+.nav-toggle {
+  display: none;
+}
+
+/* ---------- Phones & small tablets (desktop layout unchanged) ---------- */
+@media (max-width: 719px) {
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+  body {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .page {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+
+  /* Readable text */
+  input,
+  select,
+  textarea,
+  .list-card p,
+  .detail-row,
+  .confirm-card p,
+  .toast,
+  #viewNotes {
+    font-size: 16px !important;
+  }
+  .list-card strong {
+    font-size: 17px;
+  }
+  label,
+  h3 {
+    font-size: 13px;
+  }
+  button,
+  .btn-danger {
+    font-size: 15px;
+  }
+  .stat-label,
+  .chart-label,
+  .chart-val,
+  .family-tag {
+    font-size: 12px;
+  }
+
+  /* Long names, IDs and addresses wrap instead of pushing the page wider */
+  .card,
+  .list-card,
+  .family-member,
+  .detail-row,
+  .live-res,
+  .check-row,
+  .head-search-option,
+  .profile-card,
+  .confirm-card,
+  .toast,
+  h2 {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  h2 {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .check-row > div:first-child {
+    min-width: 0;
+    flex: 1 1 140px;
+  }
+  .stat-grid,
+  .stat-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stat-box {
+    min-width: 0;
+  }
+  .bldg-form-row,
+  .followup-form-row,
+  .followup-filter-row {
+    flex-direction: column;
+  }
+  .followup-filter-row select {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .bldg-item {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .bldg-actions {
+    margin-left: auto;
+  }
+  .index-flat-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .index-flat-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  /* Tap targets of at least 44 x 44px */
+  button,
+  .btn-danger,
+  .btn-text-danger,
+  .btn-icon,
+  .tashqeel-note-btn,
+  .family-member,
+  .live-res,
+  .head-search-option,
+  .check-label,
+  .stat-box,
+  [onclick^="viewProfile"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .btn-icon,
+  .tashqeel-note-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .live-res,
+  .head-search-option {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .check-box {
+    position: relative;
+    width: 28px;
+    height: 28px;
+  }
+  .check-box::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+  [onclick="closeProfile()"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    top: 6px !important;
+    right: 6px !important;
+  }
+  [onclick="copyId()"],
+  [onclick="viewLinkedHead()"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+
+  /* Navigation collapses into a menu */
+  nav {
+    flex-direction: column;
+    height: auto;
+    min-height: calc(60px + env(safe-area-inset-bottom));
+  }
+  nav .nav-item {
+    display: none;
+  }
+  nav.menu-open .nav-item {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: 52px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  nav.menu-open .nav-item.active {
+    background: rgba(0, 149, 246, 0.1);
+  }
+  nav.menu-open .nav-label {
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+  .nav-toggle {
+    order: 99;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 60px;
+    min-height: 60px;
+    padding: 0 20px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: none;
+  }
+  .nav-toggle:active {
+    transform: none;
+  }
+  .nav-toggle-icon {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 22px;
+    height: 16px;
+  }
+  .nav-toggle-icon span {
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  nav.menu-open .nav-toggle-icon span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  nav.menu-open .nav-toggle-icon span:nth-child(2) {
+    opacity: 0;
+  }
+  nav.menu-open .nav-toggle-icon span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  .nav-toggle-current {
+    margin-left: auto;
+    color: var(--primary);
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 420px) {
+  .stat-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat-grid-3 .total-box {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 540px) {
+  .masturaat-pair-header {
+    display: none;
+  }
+  .masturaat-pair-row {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .masturaat-pair-row > div:last-child {
+    justify-content: flex-end;
+  }
+  .followup-card-head,
+  .chart-card-head {
+    flex-wrap: wrap;
+  }
+  .followup-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .pid-btn {
+    min-width: 40px;
+    height: 42px;
+    min-height: 42px;
+  }
+  .extra-mahram-add-row {
+    flex-wrap: wrap;
+  }
+  .extra-mahram-add-row select {
+    flex: 1 1 100%;
+  }
+  #entry .card div[style*="display:flex"],
+  #search .card div[style*="display:flex"],
+  #tashqeel .card div[style*="display:flex"],
+  #jamaatDetail .card div[style*="display:flex"] {
+    flex-wrap: wrap;
+  }
+  #search .card div[style*="display:flex"] > input,
+  #tashqeel .card div[style*="display:flex"] > select,
+  #tashqeel .card div[style*="display:flex"] > input,
+  #jamaatDetail .card div[style*="display:flex"] > input {
+    flex: 1 1 100% !important;
+  }
+}

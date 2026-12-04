@@ -1,0 +1,4159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0095f6">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="final.css">
+    <title>Jamaat Colony Management - Final Offline Edition</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #121212;
+            --primary: #0095f6;
+            --primary-hover: #1877f2;
+            --text: #ffffff;
+            --border: #262626;
+            --border-light: #333333;
+            --warn: #ffcc00;
+            --danger: #ed4956;
+            --success: #00f28f;
+            --muted: #8e8e8e;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-bottom: 75px;
+            overflow-x: hidden;
+            font-size: 14px;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            border-top: 1px solid var(--border);
+            height: 60px;
+            z-index: 1000;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #8e8e8e;
+            cursor: pointer;
+            transition: color 0.2s;
+            user-select: none;
+            gap: 3px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        /* Layout */
+        .page {
+            display: none;
+            padding: 20px;
+            max-width: 650px;
+            margin: auto;
+            padding-bottom: 110px;
+            animation: fadeIn 0.2s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-left: 2px;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%238e8e8e%22%3E%3Cpath%20d%3D%22M7%2010l5%205%205-5z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            background: #202020;
+        }
+
+
+        .check-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .check-label input {
+            width: 24px;
+            min-height: 24px;
+            height: 24px;
+            margin: 0;
+            appearance: none;
+            -webkit-appearance: none;
+            border: 2px solid #5a5a5a;
+            border-radius: 5px;
+            background: #151515;
+            cursor: pointer;
+            flex: 0 0 24px;
+        }
+
+        .check-label input:checked {
+            border-color: var(--primary);
+            background-color: var(--primary);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l4 4L19 6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 18px;
+        }
+
+        .check-label:has(input:checked) {
+            border-color: var(--primary);
+            background: rgba(0, 149, 246, 0.10);
+            color: #fff;
+        }
+
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        button {
+            font-family: inherit;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-sec {
+            background: var(--card);
+            color: white;
+            border: 1px solid var(--border);
+            padding: 12px;
+            width: 100%;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .btn-sec:hover {
+            border-color: #444;
+            background: #191919;
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .btn-danger:hover {
+            background: rgba(237, 73, 86, 0.1);
+        }
+
+        .btn-text-danger {
+            background: transparent;
+            color: var(--danger);
+            border: none;
+            font-weight: bold;
+            padding: 8px 10px;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #000;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: 800;
+            margin-top: 15px;
+        }
+
+        /* Cards & Lists */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+        }
+
+        .list-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            position: relative;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .list-card:hover {
+            border-color: #383838;
+            background: #181818;
+        }
+
+        .list-card strong {
+            font-size: 15px;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .list-card p {
+            margin: 0;
+            font-size: 12px;
+            color: #b2b2b2;
+        }
+
+        .list-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .list-item-row:last-child {
+            border-bottom: none;
+        }
+
+        /* Tashqeel Check Rows (Fixed & Enhanced) */
+        .check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #171717;
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .check-row > div:first-child {
+            min-width: 150px;
+        }
+
+        .tashqeel-member-note {
+            flex-basis: 100%;
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .check-box {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #555;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+        }
+
+        .check-box.checked {
+            background: var(--success);
+            border-color: var(--success);
+            color: black;
+            font-weight: 900;
+        }
+
+        /* Family Results (Fixed & Enhanced) */
+        .family-card {
+            background: #151515;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 15px;
+        }
+
+        .family-member {
+            background: #1e1e1e;
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .family-member:hover {
+            background: #252525;
+        }
+
+        .family-tag {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: rgba(0, 149, 246, 0.15);
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .family-tag.head {
+            background: rgba(0, 242, 143, 0.15);
+            color: var(--success);
+        }
+
+        /* Headers */
+        h2 {
+            margin-top: 0;
+            color: var(--primary);
+            font-size: 21px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        h3 {
+            color: #888;
+            font-size: 11px;
+            border-bottom: 1px solid #2a2a2a;
+            padding-bottom: 6px;
+            margin-top: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Search Results & Checkboxes */
+        .live-res {
+            background: #191919;
+            padding: 12px;
+            border-bottom: 1px solid #262626;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .live-res:hover {
+            background: #252525;
+        }
+
+        /* Dashboard */
+        .stat-grid {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: 1fr 1fr;
+            margin-bottom: 10px;
+        }
+
+        .stat-grid-3 {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .total-talbaa {
+            grid-column: span 2;
+        }
+
+        .stat-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 14px 10px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.1s;
+        }
+
+        .stat-box:active {
+            transform: scale(0.97);
+        }
+
+        .stat-box:hover {
+            border-color: var(--primary);
+        }
+
+        .stat-val {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .total-box {
+            border-color: #333;
+            background: #181818;
+        }
+
+        .total-box .stat-val {
+            color: var(--success);
+        }
+
+        /* CSS Analytics Bar Chart */
+        .css-chart {
+            display: flex;
+            align-items: flex-end;
+            height: 160px;
+            gap: 8px;
+            padding-top: 20px;
+            border-bottom: 1px solid #333;
+            margin-top: 10px;
+        }
+
+        .chart-bar-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .chart-bar {
+            width: 100%;
+            background: linear-gradient(180deg, var(--primary) 0%, rgba(0, 149, 246, 0.4) 100%);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.4s ease;
+            min-height: 3px;
+        }
+
+        .chart-label {
+            font-size: 10px;
+            color: #888;
+            margin-top: 6px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .chart-val {
+            font-size: 10px;
+            color: #fff;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        /* Profile Modal */
+        #profileModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            backdrop-filter: blur(6px);
+        }
+
+        .profile-card {
+            background: #141414;
+            width: 100%;
+            max-width: 440px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #0095f6 0%, #0066cc 100%);
+            padding: 18px 20px;
+            text-align: left;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .profile-body {
+            padding: 18px 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #222;
+            font-size: 13px;
+        }
+
+        .detail-row span:first-child {
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+        }
+
+        /* Non-blocking Toast Alerts */
+        #toastContainer {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+            width: 90%;
+            max-width: 380px;
+        }
+
+        .toast {
+            background: #1c1c1c;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            pointer-events: auto;
+            animation: toastIn 0.3s ease-out forwards;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+            color: #fff;
+        }
+
+        .toast.success::before {
+            content: "✓";
+            color: var(--success);
+            font-weight: 900;
+        }
+
+        .toast.error {
+            border-color: var(--danger);
+            color: #fff;
+        }
+
+        .toast.error::before {
+            content: "✕";
+            color: var(--danger);
+            font-weight: 900;
+        }
+
+        .toast.info {
+            border-color: var(--primary);
+        }
+
+        .toast.info::before {
+            content: "ℹ";
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Interactive Custom Confirm Dialog */
+        #confirmModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 4000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .confirm-card {
+            background: #161616;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 22px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+            animation: slideUp 0.2s ease-out;
+        }
+
+        .confirm-card h3 {
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            margin: 0 0 10px 0;
+            padding: 0;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        .confirm-card p {
+            color: #a0a0a0;
+            font-size: 13px;
+            margin: 0 0 20px 0;
+            line-height: 1.4;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .confirm-actions button {
+            flex: 1;
+            margin: 0;
+            padding: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+    <link rel="stylesheet" href="mobile.css">
+    <link rel="stylesheet" href="ui.css">
+</head>
+
+<body>
+
+    <!-- Unified Single SVG System -->
+    <svg style="display:none;">
+        <symbol id="icon-home" viewBox="0 0 24 24">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+        </symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24">
+            <path
+                d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+        </symbol>
+        <symbol id="icon-book" viewBox="0 0 24 24">
+            <path
+                d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z" />
+        </symbol>
+        <symbol id="icon-chart" viewBox="0 0 24 24">
+            <path
+                d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
+        </symbol>
+        <symbol id="icon-followup" viewBox="0 0 24 24">
+            <path
+                d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
+        </symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24">
+            <path
+                d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24 1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+        </symbol>
+        <symbol id="svg-user-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="8.5" cy="7" r="4" />
+            <line x1="20" y1="8" x2="20" y2="14" />
+            <line x1="23" y1="11" x2="17" y2="11" />
+        </symbol>
+        <symbol id="svg-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5" />
+            <polyline points="5 12 12 5 19 12" />
+        </symbol>
+        <symbol id="svg-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+        </symbol>
+        <symbol id="svg-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+        </symbol>
+        <symbol id="svg-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </symbol>
+        <symbol id="svg-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            <line x1="10" y1="11" x2="10" y2="17" />
+            <line x1="14" y1="11" x2="14" y2="17" />
+        </symbol>
+        <symbol id="svg-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z" />
+            <line x1="2" y1="21" x2="22" y2="21" />
+        </symbol>
+        <symbol id="svg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+        </symbol>
+        <symbol id="svg-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 14 4 9 9 4" />
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+        </symbol>
+        <symbol id="svg-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+        </symbol>
+        <symbol id="svg-followup-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            <line x1="12" y1="11" x2="12" y2="17" />
+            <line x1="9" y1="14" x2="15" y2="14" />
+        </symbol>
+        <symbol id="svg-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </symbol>
+        <symbol id="svg-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+        </symbol>
+    </svg>
+
+    <!-- Global Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Custom Animated Confirm Modal -->
+    <div id="confirmModal">
+        <div class="confirm-card">
+            <h3 id="confirmTitle">Confirm Action</h3>
+            <p id="confirmMsg">Are you sure you want to proceed?</p>
+            <div class="confirm-actions">
+                <button class="btn-sec" id="confirmCancelBtn">CANCEL</button>
+                <button class="btn-primary" id="confirmOkBtn">CONFIRM</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Jamaat Member Details Modal -->
+    <div id="jdDetailsModal" onclick="if(event.target===this) closeJamaatDetails()">
+        <div class="confirm-card jd-details-card" role="dialog" aria-modal="true" aria-labelledby="jdDetailsTitle">
+            <h3 id="jdDetailsTitle">Member Details</h3>
+            <div id="jdDetailsList"></div>
+            <div class="confirm-actions">
+                <button class="btn-sec" onclick="closeJamaatDetails()">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flat Whom-We-Met Modal -->
+    <div id="flatMetModal" class="custom-modal" onclick="if(event.target===this) closeFlatMetModal()">
+        <div class="confirm-card jd-details-card" role="dialog" aria-modal="true" aria-labelledby="flatMetTitle">
+            <h3 id="flatMetTitle">Log Visit / Whom We Met</h3>
+            <p id="flatMetAddr" style="margin-bottom:12px;"></p>
+            <div class="input-group" style="text-align:left;">
+                <label>Whom We Met <span class="required-star">*</span></label>
+                <select id="flatMetSelect" onchange="handleFlatMetSelectChange()"></select>
+                <input type="text" id="flatMetName" class="hidden" placeholder="Enter custom name or relation..." style="margin-top:8px;">
+            </div>
+            <div class="input-group" style="text-align:left;">
+                <label>Visit Date</label>
+                <input type="date" id="flatMetDate">
+            </div>
+            <div class="input-group" style="text-align:left;">
+                <label>Notes</label>
+                <textarea id="flatMetNote" placeholder="Discussion, outcome, or follow-up needed..."></textarea>
+            </div>
+            <div class="confirm-actions">
+                <button type="button" class="btn-sec" onclick="closeFlatMetModal()">CANCEL</button>
+                <button type="button" class="btn-primary" onclick="saveFlatMet()">SAVE VISIT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flat Follow-Ups & Visits Modal (View Only) -->
+    <div id="flatFollowUpModal" class="custom-modal" onclick="if(event.target===this) closeFlatFollowUpModal()">
+        <div class="confirm-card jd-details-card" role="dialog" aria-modal="true" aria-labelledby="flatFollowUpTitle">
+            <h3 id="flatFollowUpTitle">Follow-Ups &amp; Visits</h3>
+            <p id="flatFollowUpAddr" style="margin-bottom:10px;"></p>
+            <div id="flatFollowUpList" style="overflow-y:auto; max-height:260px; margin-bottom:14px;"></div>
+            <div class="confirm-actions">
+                <button type="button" class="btn-sec" onclick="closeFlatFollowUpModal()">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flat Add Follow-Up Modal -->
+    <div id="flatAddFollowUpModal" class="custom-modal" onclick="if(event.target===this) closeFlatAddFollowUpModal()">
+        <div class="confirm-card jd-details-card" role="dialog" aria-modal="true" aria-labelledby="flatAddFollowUpTitle">
+            <h3 id="flatAddFollowUpTitle">Add Follow-Up</h3>
+            <p id="flatAddFollowUpAddr" style="margin-bottom:10px;"></p>
+            <div class="input-group" style="text-align:left;">
+                <label>Member</label>
+                <select id="flatFuMember" style="margin-bottom:8px;"></select>
+                <div style="display:flex; gap:8px; margin-bottom:8px;">
+                    <select id="flatFuReason" style="flex:1;">
+                        <option value="Judna">Judna</option>
+                        <option value="New">New</option>
+                        <option value="5 Aamaal">5 Aamaal</option>
+                        <option value="Emergency">Emergency</option>
+                    </select>
+                    <input type="date" id="flatFuDate" style="flex:1;">
+                </div>
+                <input type="text" id="flatFuNote" placeholder="Compact note...">
+            </div>
+            <div class="confirm-actions">
+                <button type="button" class="btn-sec" onclick="closeFlatAddFollowUpModal()">CANCEL</button>
+                <button type="button" class="btn-primary" onclick="saveFlatFollowUpFromModal()">ADD FOLLOW UP</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flat Inspect Modal -->
+    <div id="flatInspectModal" class="custom-modal" onclick="if(event.target===this) closeFlatInspectModal()">
+        <div class="confirm-card jd-details-card" role="dialog" aria-modal="true" aria-labelledby="flatInspectTitle">
+            <h3 id="flatInspectTitle">Flat Details</h3>
+            <div id="flatInspectBody" style="overflow-y:auto; margin-bottom:14px;"></div>
+            <div class="confirm-actions">
+                <button type="button" class="btn-sec" onclick="closeFlatInspectModal()">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Member Profile Modal -->
+    <div id="profileModal">
+        <div class="profile-card">
+            <div class="profile-header">
+                <button type="button" class="btn-icon profile-close-btn" aria-label="Close profile" title="Close profile"
+                    onclick="closeProfile()"><svg class="btn-svg" aria-hidden="true"><use href="#svg-x"></use></svg></button>
+                <h2 id="viewName" style="color:white; margin:0; border:none; font-size: 20px;">Name</h2>
+                <div style="display:flex; gap:6px; margin-top:8px;">
+                    <span id="viewType"
+                        style="background:rgba(0,0,0,0.3); color:white; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:700;">Type</span>
+                    <span id="viewFamilyRole"
+                        style="background:rgba(255,255,255,0.2); color:white; padding:3px 8px; border-radius:4px; font-size:11px;">-</span>
+                </div>
+            </div>
+            <div class="profile-body">
+                <div class="detail-row">
+                    <span>Unique ID</span>
+                    <span style="color:var(--success); font-weight:700; cursor:pointer;" onclick="copyId()">
+                        <span id="viewId">-</span> 📋
+                    </span>
+                </div>
+                <div class="detail-row"><span>Address</span><span id="viewLoc" style="font-weight:600;">-</span></div>
+                <div id="viewEffortRow">
+                    <div class="detail-row"><span>Highest Waqt</span><span id="viewWaqt"
+                            style="color:var(--primary); font-weight:700;">-</span></div>
+                    <div class="detail-row"><span>Times Completed</span><span id="viewCount"
+                            style="font-weight:700;">-</span></div>
+                </div>
+                <div id="viewTalbaaStats" class="hidden">
+                    <div class="detail-row"><span>Category</span><span id="viewCat">-</span></div>
+                    <div class="detail-row"><span>Standard / Grade</span><span id="viewStd">-</span></div>
+                    <div class="detail-row"><span>Age</span><span id="viewAge">-</span></div>
+                    <div class="detail-row"><span>Masjid Connect</span><span id="viewConn">-</span></div>
+                </div>
+                <div class="detail-row" id="viewLinkRow">
+                    <span>Head of House</span>
+                    <span id="viewLink" style="color:var(--primary); cursor:pointer;"
+                        onclick="viewLinkedHead()">-</span>
+                </div>
+                <div class="detail-row"><span>Contact</span><span id="viewContact">-</span></div>
+
+                <!-- Relational Family Members attached to this Head -->
+                <div id="viewFamilyCluster" class="hidden"
+                    style="margin-top:14px; background:#1b1b1b; padding:12px; border-radius:8px; border:1px solid #282828;">
+                    <span
+                        style="color:var(--primary); font-size:11px; font-weight:700; text-transform:uppercase;">Family
+                        Members Linked</span>
+                    <div id="viewFamilyList" style="margin-top:6px; display:flex; flex-direction:column; gap:6px;">
+                    </div>
+                </div>
+
+                <div
+                    style="margin-top:14px; background:#181818; padding:12px; border-radius:8px; border:1px solid #262626;">
+                    <span style="color:#666; font-size:10px; text-transform:uppercase; font-weight:700;">NOTES &
+                        OBSERVATIONS</span>
+                    <p id="viewNotes" style="margin:4px 0 0 0; font-size:13px; color:#ddd; font-style:italic;">-</p>
+                </div>
+            </div>
+            <div class="profile-footer-actions" style="padding:14px 20px; border-top:1px solid #222; background:#171717; display:flex; gap:10px;">
+                <button type="button" class="btn-primary btn-icon" aria-label="Edit profile" title="Edit profile" onclick="editFromProfile()"><svg class="btn-svg" aria-hidden="true"><use href="#svg-edit"></use></svg></button>
+                <button type="button" class="btn-sec btn-icon hidden" id="promoteHeadBtn" aria-label="Make head of house" title="Make head of house" onclick="promoteMardToHead()"><svg class="btn-svg" aria-hidden="true"><use href="#svg-crown"></use></svg></button>
+                <button type="button" class="btn-danger btn-icon" aria-label="Delete member" title="Delete member" onclick="deleteMemberFromProfile()"><svg class="btn-svg" aria-hidden="true"><use href="#svg-trash"></use></svg></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 1: NEW ENTRY / EDIT ENTRY -->
+    <div id="entry" class="page active">
+        <h2 id="formHeader">New Entry</h2>
+        <div class="card">
+            <div class="input-group" id="nameGroup">
+                <label>Full Name <span class="required-star">*</span></label>
+                <input type="text" id="name" placeholder="Enter Full Name">
+            </div>
+
+            <div class="input-group hidden" id="masturaatRelationGroup">
+                <label>Mahram Relation <span class="required-star">*</span></label>
+                <select id="masturaatRelation" onchange="updateMasturaatPreview()">
+                    <option value="Wife">Wife (Husband / Wife)</option>
+                    <option value="Mother">Mother (Mother / Grandmother)</option>
+                    <option value="Daughter">Daughter (Daughter / Granddaughter)</option>
+                    <option value="Sister">Sister</option>
+                    <option value="Niece (Brother's)">Niece (Brother's Daughter)</option>
+                    <option value="Niece (Sister's)">Niece (Sister's Daughter)</option>
+                    <option value="Aunt">Aunt (Paternal / Maternal)</option>
+                    <option value="Daughter-in-law">Daughter-in-law</option>
+                    <option value="Mother-in-law">Mother-in-law</option>
+                    <option value="Step-mother">Step-mother</option>
+                    <option value="Step-daughter">Step-daughter</option>
+                    <option value="Foster Relation">Foster / Suckle Relation</option>
+                </select>
+                <div id="masturaatNamePreview" class="field-hint"></div>
+                <div id="extraMahramsBox" class="extra-mahrams-box">
+                    <label style="margin-top:10px;">Additional Mahrams (Optional)</label>
+                    <div id="extraMahramsList" class="extra-mahrams-list"></div>
+                    <div class="extra-mahram-add-row">
+                        <select id="extraMahramSelect"></select>
+                        <select id="extraMahramRel">
+                            <option value="Mother">Mother</option>
+                            <option value="Wife">Wife</option>
+                            <option value="Daughter">Daughter</option>
+                            <option value="Sister">Sister</option>
+                            <option value="Niece (Brother's)">Niece (Brother's)</option>
+                            <option value="Niece (Sister's)">Niece (Sister's)</option>
+                            <option value="Aunt">Aunt</option>
+                            <option value="Daughter-in-law">Daughter-in-law</option>
+                            <option value="Mother-in-law">Mother-in-law</option>
+                            <option value="Step-mother">Step-mother</option>
+                            <option value="Step-daughter">Step-daughter</option>
+                            <option value="Foster Relation">Foster Relation</option>
+                        </select>
+                        <button type="button" class="btn-sec btn-icon" aria-label="Add additional Mahram" title="Add additional Mahram" onclick="addExtraMahram()">
+                            <svg class="btn-svg" aria-hidden="true"><use href="#svg-user-plus"></use></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <div class="input-group" style="flex:1;">
+                    <label>Category</label>
+                    <select id="type" onchange="handleTypeChange()">
+                        <option value="Mard">Mard</option>
+                        <option value="Talbaa">Talbaa</option>
+                        <option value="Masturaat">Masturaat</option>
+                    </select>
+                </div>
+                <div class="input-group" style="flex:1;">
+                    <label id="slot2Label">Waqt</label>
+                    <select id="slot2Select" onchange="handleSlot2Change()"></select>
+                </div>
+            </div>
+
+            <div id="effortRow" class="input-group" style="display:flex; gap:10px;">
+                <div class="input-group hidden" id="youthWaqtGroup" style="flex:1;">
+                    <label>Youth Waqt</label>
+                    <select id="youthWaqtSelect"></select>
+                </div>
+                <div class="input-group" style="flex:1;">
+                    <label>Times Completed</label>
+                    <input type="number" id="count" placeholder="1" value="1" min="1">
+                </div>
+            </div>
+
+            <div class="input-group hidden" id="mardHeadGroup">
+                <label class="check-label">
+                    <input type="checkbox" id="mardIsHead" onchange="handleMardHeadChange()">
+                    <span>This Mard is the Head of House</span>
+                </label>
+            </div>
+
+            <!-- Relational Head of Household / Mahram Linking -->
+            <div class="input-group hidden" id="linkGroup">
+                <label id="linkGroupLabel">Head of House</label>
+                <input type="search" id="headOfHouseSearch" placeholder="Type head of family name..." autocomplete="off">
+                <div id="headOfHouseResults" class="head-search-results hidden"></div>
+                <input type="hidden" id="linkId">
+                <div id="linkMsg"
+                    style="font-size:12px; margin-top:5px; color:var(--success); font-weight:600; display:none;"></div>
+                <button type="button" id="addDummyHeadBtn" class="btn-sec hidden" onclick="createDummyHeadForFlat()">
+                    <svg class="btn-svg" aria-hidden="true"><use href="#svg-user-plus"></use></svg> Add Dummy Head
+                </button>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <div class="input-group" style="flex:1.5;">
+                    <label>Building <span class="required-star">*</span></label>
+                    <input type="text" id="bldgSelect" list="bldgOptions" placeholder="Type building name..." oninput="syncWings()" autocomplete="off">
+                    <datalist id="bldgOptions"></datalist>
+                </div>
+                <div class="input-group" style="flex:1;">
+                    <label>Wing</label>
+                    <input type="text" id="wingSelect" list="wingOptions" placeholder="Wing" autocomplete="off">
+                    <datalist id="wingOptions"></datalist>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <div class="input-group" style="flex:1;">
+                    <label>Floor</label>
+                    <input type="number" id="floor" placeholder="0">
+                </div>
+                <div class="input-group" style="flex:1;">
+                    <label>Flat No <span class="required-star">*</span></label>
+                    <input type="text" id="flat" placeholder="e.g. 101">
+                </div>
+            </div>
+
+            <div id="talbaaSection" class="hidden">
+                <div style="display:flex; gap:10px;">
+                    <div class="input-group" style="flex:1;">
+                        <label>Standard / Grade</label>
+                        <select id="talbaaStd"></select>
+                    </div>
+                    <div class="input-group" style="flex:1;">
+                        <label>Age</label>
+                        <input type="number" id="talbaaAge" placeholder="Age">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Connected with Local Masjid?</label>
+                    <select id="talbaaConn">
+                        <option value="Yes">Yes (Regular in Masjid)</option>
+                        <option value="No">No (Needs follow-up)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group" id="contactGroup">
+                <label>Phone / Contact</label>
+                <input type="text" id="contact" placeholder="+91 ...">
+            </div>
+
+            <div class="input-group">
+                <label>Notes & Follow-up</label>
+                <textarea id="notes" placeholder="Any special notes or observations..."></textarea>
+            </div>
+
+            <input type="hidden" id="editId">
+            <div class="entry-actions">
+                <button type="button" class="btn-primary" id="saveBtn" onclick="processSave()">SAVE ENTRY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: DIRECTORY & FAMILY SEARCH -->
+    <div id="search" class="page">
+        <h2>Household Directory</h2>
+        <div class="card">
+            <label>Locate Family Unit</label>
+            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                <input type="text" id="fBldgSelect" list="familyBldgOptions" style="flex:1.4;" placeholder="Building" oninput="syncFWings()" autocomplete="off">
+                <datalist id="familyBldgOptions"></datalist>
+                <input type="text" id="fWingSelect" list="familyWingOptions" style="flex:0.8;" placeholder="Wing" autocomplete="off">
+                <datalist id="familyWingOptions"></datalist>
+                <input type="text" id="fFlat" placeholder="Flat No" style="flex:0.8;">
+            </div>
+            <button class="btn-sec" onclick="searchFamily()">VIEW HOUSEHOLD MEMBERS</button>
+        </div>
+        <div id="familyResult"></div>
+
+        <h2 style="margin-top:30px;">Quick Search & Filter</h2>
+        <div class="card">
+            <div class="input-group">
+                <input type="text" id="sName" placeholder="Search by name..." oninput="handleAdvSearch()">
+            </div>
+            <div style="display:flex; gap:10px; margin-bottom:14px;">
+                <input type="text" id="sBldg" list="searchBldgOptions" placeholder="Building..." style="flex:1.4;" oninput="handleAdvSearch()" autocomplete="off">
+                <datalist id="searchBldgOptions"></datalist>
+                <input type="text" id="sWing" list="searchWingOptions" placeholder="Wing" style="flex:0.8;" oninput="handleAdvSearch()" autocomplete="off">
+                <datalist id="searchWingOptions"></datalist>
+                <input type="text" id="sFlat" list="searchFlatOptions" placeholder="Flat" style="flex:0.8;" oninput="handleAdvSearch()" autocomplete="off">
+                <datalist id="searchFlatOptions"></datalist>
+            </div>
+            <div class="input-group">
+                <input type="text" id="sNotes" placeholder="Search ID, phone, or notes..." oninput="handleAdvSearch()">
+            </div>
+        </div>
+        <div id="searchList" style="margin-top:15px;"></div>
+    </div>
+
+    <!-- PAGE 3: TASHQEEL EXPEDITION BOOK -->
+    <div id="tashqeel" class="page">
+        <h2>Tashqeel Book</h2>
+        <div class="card">
+            <label>Dispatch New Jamaat</label>
+            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                <select id="jType" style="flex:1.5;">
+                    <option value="Sheroza">Sheroza (3 Days)</option>
+                    <option value="Ashra">Ashra (10 Days)</option>
+                    <option value="Chilla">Chilla (40 Days)</option>
+                    <option value="4 Maah">4 Maah (4 Months)</option>
+                    <option value="5 Maah">5 Maah (5 Months)</option>
+                    <option value="Sheroza (F)">Sheroza Masturaat (F)</option>
+                    <option value="Ashra (F)">Ashra Masturaat (F)</option>
+                    <option value="Chilla (F)">Chilla Masturaat (F)</option>
+                    <option value="2 Maah (F)">2 Maah Masturaat (F)</option>
+                </select>
+                <input type="date" id="jDate" style="flex:1;">
+            </div>
+            <button class="btn-primary" onclick="createJamaat()">CREATE JAMAAT</button>
+        </div>
+
+        <h3>ACTIVE JAMAATS (IN PROGRESS)</h3>
+        <div id="jamaatList"></div>
+
+        <h3>COMPLETED EXPEDITIONS HISTORY</h3>
+        <div id="jamaatHistory"></div>
+    </div>
+
+    <!-- SUB-PAGE: JAMAAT DETAIL & ROSTER BUILDER -->
+    <div id="jamaatDetail" class="page">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <div>
+                <h2 id="jdTitle" style="margin:0;">Jamaat</h2>
+                <span id="jdMeta" style="color:var(--muted); font-size:12px;">-</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn-sec btn-icon" aria-label="Back to Tashqeel" title="Back to Tashqeel"
+                    onclick="closeJamaatDetail()"><svg class="btn-svg" aria-hidden="true"><use href="#svg-arrow-left"></use></svg></button>
+            </div>
+        </div>
+
+        <div class="card" id="jdAddCard">
+            <label>Add Member into Roster</label>
+            <div class="input-group">
+                <input type="text" id="jdName" placeholder="Search by name..." oninput="handleJDSearch()">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="jdBldg" list="jdBldgOptions" style="flex:1.5;" placeholder="Building..." oninput="handleJDSearch()" autocomplete="off">
+                <datalist id="jdBldgOptions"></datalist>
+                <input type="text" id="jdWing" list="jdWingOptions" style="flex:1;" placeholder="Wing" oninput="handleJDSearch()" autocomplete="off">
+                <datalist id="jdWingOptions"></datalist>
+                <input type="text" id="jdFlat" list="jdFlatOptions" style="flex:0.8;" placeholder="Flat" oninput="handleJDSearch()" autocomplete="off">
+                <datalist id="jdFlatOptions"></datalist>
+            </div>
+            <div id="jdSearchResults"
+                style="max-height:160px; overflow-y:auto; margin-top:8px; border-radius:6px; border:1px solid #333;">
+            </div>
+        </div>
+
+        <label style="margin-bottom:10px; display:block; font-weight:700;">ASSIGNED MEMBERS LIST</label>
+        <div id="jdMemberList"></div>
+        <button class="btn-sec" id="jdDetailsBtn" onclick="showJamaatDetails()">DETAILS</button>
+        <button class="btn-success" id="jdCompleteBtn" onclick="completeJamaat()">FINALIZE & COMPLETE JAMAAT</button>
+    </div>
+
+    <!-- PAGE 4: FOLLOW UP TRACKER -->
+    <div id="followup" class="page">
+        <h2>Follow Up</h2>
+        <div class="fu-mode-switch" role="tablist" aria-label="Follow Up views">
+            <button type="button" class="fu-mode-btn active" id="fuModeIndexBtn" onclick="setFollowUpView('index')">Flat Index</button>
+            <button type="button" class="fu-mode-btn" id="fuModeQueueBtn" onclick="setFollowUpView('queue')">Follow-Up Queue</button>
+        </div>
+
+        <div id="fuIndexView">
+            <div class="card" id="colonyIndexCard">
+                <div class="index-header-row">
+                    <label style="margin:0;">Building → Wing → Floor → Flat Index</label>
+                    <button type="button" class="btn-sec btn-icon hidden" id="indexBackBtn" aria-label="Back one level" title="Back one level" onclick="indexGoBack()">
+                        <svg class="btn-svg" aria-hidden="true"><use href="#svg-arrow-left"></use></svg>
+                    </button>
+                </div>
+                <div id="indexBreadcrumbs" class="index-breadcrumbs"></div>
+                <div id="colonyIndexList" class="colony-index-list"></div>
+            </div>
+        </div>
+
+        <div id="fuQueueView" class="hidden">
+            <div class="fu-pills" id="fuPills" role="tablist" aria-label="Filter follow-ups by progress">
+                <button type="button" class="fu-pill active" data-progress="All" onclick="setFollowUpFilter('All')">All</button>
+                <button type="button" class="fu-pill pending" data-progress="P" onclick="setFollowUpFilter('P')">Pending (P)</button>
+                <button type="button" class="fu-pill progress" data-progress="I" onclick="setFollowUpFilter('I')">In Progress (I)</button>
+                <button type="button" class="fu-pill done" data-progress="D" onclick="setFollowUpFilter('D')">Done (D)</button>
+            </div>
+
+            <div class="card">
+                <label>Filter Follow Ups</label>
+                <div class="followup-filter-row">
+                    <select id="fuFilterReason" onchange="renderFollowUps()">
+                        <option value="All">All Reasons</option>
+                        <option value="Emergency">Emergency</option>
+                        <option value="New">New</option>
+                        <option value="Judna">Judna</option>
+                        <option value="5 Aamaal">5 Aamaal</option>
+                        <option value="Jamaat">Jamaat</option>
+                    </select>
+                    <input type="text" id="fuSearch" placeholder="Search member, flat, or note..." oninput="renderFollowUps()">
+                </div>
+                <input type="hidden" id="fuFilterStatus" value="All">
+            </div>
+
+            <div id="followupList"></div>
+        </div>
+    </div>
+
+    <!-- PAGE 5: DASHBOARD & DRILL-DOWN ANALYTICS -->
+    <div id="stats" class="page">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+            <h2>Colony Analytics</h2>
+            <span id="lastBackupDisplay" style="font-size: 10px; color: #777; text-transform: uppercase;">Backup:
+                Never</span>
+        </div>
+
+        <div class="card">
+            <div class="chart-card-head">
+                <div>
+                    <label style="margin:0;">6-Month Completed Jamaats</label>
+                    <span id="chartSummary" class="chart-summary">0 Jamaats • 0 Members</span>
+                </div>
+                <select id="chartEffortType" onchange="renderChart()"
+                    style="width:auto; padding:6px 12px; font-size:12px;">
+                    <option value="All">All Jamaats</option>
+                    <option value="Mard">Mard</option>
+                    <option value="Masturaat">Masturaat</option>
+                </select>
+            </div>
+            <div class="chart-legend" aria-hidden="true">
+                <span><i class="legend-dot jamaats"></i>Completed Jamaats</span>
+                <span><i class="legend-dot members"></i>Members Went</span>
+            </div>
+            <div id="chartContainer" class="css-chart"></div>
+        </div>
+
+        <h3>MARD</h3>
+        <div class="stat-grid">
+            <div class="stat-box" onclick="drillDown('waqt', '5 Maah', 'Mard')">
+                <span class="stat-val" id="m_5m">0</span>
+                <span class="stat-label">5 MAAH</span>
+            </div>
+            <div class="stat-box" onclick="drillDown('waqt', '4 Maah', 'Mard')">
+                <span class="stat-val" id="m_4m">0</span>
+                <span class="stat-label">4 MAAH</span>
+            </div>
+        </div>
+        <div class="stat-grid">
+            <div class="stat-box" onclick="drillDown('waqt', 'Chilla', 'Mard')">
+                <span class="stat-val" id="m_ch">0</span>
+                <span class="stat-label">CHILLA</span>
+            </div>
+            <div class="stat-box" onclick="drillDown('waqt', 'Ashra', 'Mard')">
+                <span class="stat-val" id="m_as">0</span>
+                <span class="stat-label">ASHRA</span>
+            </div>
+        </div>
+        <div class="stat-grid-3">
+            <div class="stat-box" onclick="drillDown('waqt', 'Sheroza', 'Mard')">
+                <span class="stat-val" id="m_sh">0</span>
+                <span class="stat-label">SHEROZA</span>
+            </div>
+            <div class="stat-box" onclick="drillDown('waqt', 'None', 'Mard')">
+                <span class="stat-val" id="m_none" style="color:#aaa;">0</span>
+                <span class="stat-label">NONE</span>
+            </div>
+            <div class="total-box stat-box" onclick="drillDown('type', 'Mard')">
+                <span class="stat-val" id="m_total">0</span>
+                <span class="stat-label">TOTAL MARD</span>
+            </div>
+        </div>
+
+        <h3>TALBAA</h3>
+        <div class="stat-grid">
+            <div class="stat-box" onclick="drillDown('talbaaCat', 'Kid', 'Talbaa')">
+                <span class="stat-val" id="t_kids">0</span>
+                <span class="stat-label">KIDS</span>
+            </div>
+            <div class="stat-box" onclick="drillDown('talbaaCat', 'Youth', 'Talbaa')">
+                <span class="stat-val" id="t_youth">0</span>
+                <span class="stat-label">YOUTH</span>
+            </div>
+        </div>
+        <div class="stat-grid">
+            <div class="stat-box" onclick="drillDown('waqt', 'Chilla', 'Talbaa')">
+                <span class="stat-val" id="t_ch">0</span>
+                <span class="stat-label">CHILLA</span>
+            </div>
+            <div class="stat-box" onclick="drillDown('waqt', 'Ashra', 'Talbaa')">
+                <span class="stat-val" id="t_as">0</span>
+                <span class="stat-label">ASHRA</span>
+            </div>
+        </div>
+        <div class="stat-grid-3">
+            <div class="stat-box" onclick="drillDown('waqt', 'Sheroza', 'Talbaa')">
+                <span class="stat-val" id="t_sh">0</span>
+                <span class="stat-label">SHEROZA</span>
+            </div>
+            <div class="total-box stat-box total-talbaa" onclick="drillDown('type', 'Talbaa')">
+                <span class="stat-val" id="t_total">0</span>
+                <span class="stat-label">TOTAL TALBAA</span>
+            </div>
+        </div>
+
+        <h3>MASTURAAT</h3>
+        <div class="stat-grid">
+            <div class="stat-box" onclick="drillDown('waqt', '2 Maah', 'Masturaat')">
+                <span class="stat-val" id="ms_2m">0</span>
+                <span class="stat-label">2 MAAH</span>
+            </div>
+            <div class="stat-box" onclick="drillDown('waqt', 'Chilla', 'Masturaat')">
+                <span class="stat-val" id="ms_ch">0</span>
+                <span class="stat-label">CHILLA</span>
+            </div>
+        </div>
+        <div class="stat-grid-3">
+            <div class="stat-box" onclick="drillDown('waqt', 'Ashra', 'Masturaat')">
+                <span class="stat-val" id="ms_as">0</span>
+                <span class="stat-label">ASHRA</span>
+            </div>
+            <div class="stat-box" onclick="drillDown('waqt', 'Sheroza', 'Masturaat')">
+                <span class="stat-val" id="ms_sh">0</span>
+                <span class="stat-label">SHEROZA</span>
+            </div>
+            <div class="total-box stat-box" onclick="drillDown('type', 'Masturaat')">
+                <span class="stat-val" id="ms_total">0</span>
+                <span class="stat-label">TOTAL MASTURAAT</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-PAGE: DRILL-DOWN FILTERED LIST -->
+    <div id="drillDownList" class="page">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h2 id="listTitle" style="margin:0; color:var(--primary);">Filtered Records</h2>
+            <button type="button" class="btn-sec btn-icon" aria-label="Back to Stats" title="Back to Stats"
+                onclick="navTo('stats', document.querySelector('.nav-item[onclick*=\'stats\']'))"><svg class="btn-svg" aria-hidden="true"><use href="#svg-arrow-left"></use></svg></button>
+        </div>
+        <div id="listContent"></div>
+    </div>
+
+    <!-- PAGE 6: ADMIN, BACKUP & SETTINGS -->
+    <div id="admin" class="page">
+        <h2>Colony Configuration</h2>
+        <div class="card">
+            <label id="bldgFormLabel">Manage Buildings & Wings</label>
+            <input type="hidden" id="editBldgIndex" value="">
+            <div class="bldg-form-row">
+                <input type="text" id="newBldg" placeholder="Building Name (e.g. Block A)">
+                <input type="text" id="newWings" placeholder="Wings (comma separated: A, B)">
+            </div>
+            <div class="bldg-form-actions">
+                <button type="button" class="btn-primary" id="saveBldgBtn" onclick="addBuilding()">ADD BUILDING</button>
+                <button type="button" class="btn-sec btn-icon hidden" id="cancelBldgEditBtn" aria-label="Cancel building edit" title="Cancel building edit" onclick="cancelBuildingEdit()"><svg class="btn-svg" aria-hidden="true"><use href="#svg-x"></use></svg></button>
+            </div>
+            <div id="bldgList" class="bldg-list"></div>
+        </div>
+
+        <div class="card">
+            <label>Data Management & Export</label>
+            <button class="btn-sec" onclick="exportData()">EXPORT FULL DATABASE (.JSON)</button>
+            <button class="btn-sec" onclick="exportCSV()">EXPORT FULL EXCEL SHEET (.CSV)</button>
+            <input type="file" id="importFile" class="hidden" accept=".json" onchange="importData(event)">
+            <button class="btn-sec" onclick="document.getElementById('importFile').click()">RESTORE FROM BACKUP
+                (.JSON)</button>
+        </div>
+    </div>
+
+    <!-- Persistent Bottom Navigation -->
+    <nav>
+        <div class="nav-item active" onclick="navTo('entry', this)">
+            <svg class="icon">
+                <use href="#icon-home"></use>
+            </svg>
+            <span class="nav-label">Entry</span>
+        </div>
+        <div class="nav-item" onclick="navTo('search', this)">
+            <svg class="icon">
+                <use href="#icon-search"></use>
+            </svg>
+            <span class="nav-label">Search</span>
+        </div>
+        <div class="nav-item" onclick="navTo('tashqeel', this)">
+            <svg class="icon">
+                <use href="#icon-book"></use>
+            </svg>
+            <span class="nav-label">Tashqeel</span>
+        </div>
+        <div class="nav-item" onclick="navTo('followup', this)">
+            <svg class="icon">
+                <use href="#icon-followup"></use>
+            </svg>
+            <span class="nav-label">Follow Up</span>
+        </div>
+        <div class="nav-item" onclick="navTo('stats', this)">
+            <svg class="icon">
+                <use href="#icon-chart"></use>
+            </svg>
+            <span class="nav-label">Stats</span>
+        </div>
+        <div class="nav-item" onclick="navTo('admin', this)">
+            <svg class="icon">
+                <use href="#icon-settings"></use>
+            </svg>
+            <span class="nav-label">Admin</span>
+        </div>
+    </nav>
+
+    <script>
+        // --- DATA LAYER & P1 SEED DEFAULTS ---
+        function escapeHTML(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeReadJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return parsed ?? fallback;
+            } catch (error) {
+                console.error(`Invalid stored JSON for ${key}`, error);
+                if (typeof showToast === 'function') {
+                    showToast(`Saved ${key} data was damaged and was reset safely`, 'error');
+                }
+                return fallback;
+            }
+        }
+
+        function safeSetItem(key, value) {
+            try {
+                localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+                return true;
+            } catch (error) {
+                console.error(`Storage write failed for ${key}`, error);
+                if (typeof showToast === 'function') {
+                    showToast('Storage is full or unavailable. Export a backup before closing.', 'error');
+                }
+                return false;
+            }
+        }
+
+        function generateId(prefix = 'M') {
+            if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                return `${prefix}-${window.crypto.randomUUID()}`;
+            }
+            const random = (typeof crypto !== 'undefined' && crypto.getRandomValues)
+                ? Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join('')
+                : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+            return `${prefix}-${Date.now().toString(36)}-${random}`;
+        }
+
+        function normalizeHouseValue(value) {
+            return String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        function getHouseKey(record) {
+            return [
+                normalizeHouseValue(record?.bldg),
+                normalizeHouseValue(record?.wing),
+                normalizeHouseValue(record?.floor),
+                normalizeHouseValue(record?.flat)
+            ].join('|');
+        }
+
+        function reconcileHouseHeads(records) {
+            const households = new Map();
+            (records || []).forEach(record => {
+                if (record?.type !== 'Mard') return;
+                const key = getHouseKey(record);
+                if (!key.replace(/\|/g, '')) return;
+                if (!households.has(key)) households.set(key, []);
+                households.get(key).push(record);
+            });
+
+            households.forEach(members => {
+                const currentHead = members.find(m => m.isHouseHead === true);
+                const linkedHeadId = members.map(m => m.linkId).find(id =>
+                    id && members.some(m => m.id === id)
+                );
+                const linkedHead = linkedHeadId ? members.find(m => m.id === linkedHeadId) : null;
+                const head = currentHead || linkedHead || members.find(m => !m.linkId) || members[0];
+
+                members.forEach(member => {
+                    member.isHouseHead = member.id === head.id;
+                    member.linkId = member.id === head.id ? '' : head.id;
+                });
+            });
+            return records;
+        }
+
+        window.escapeHTML = escapeHTML;
+        window.generateId = generateId;
+        window.reconcileHouseHeads = reconcileHouseHeads;
+        window.safeSetItem = safeSetItem;
+
+        let db = safeReadJSON('COLONY_DATA_V6', []);
+        let config = safeReadJSON('COLONY_CONFIG_V6', null);
+        let jamaats = safeReadJSON('COLONY_JAMAATS_V6', []);
+        let followups = safeReadJSON('COLONY_FOLLOWUPS_V1', []);
+        if (!Array.isArray(db)) db = [];
+        if (!Array.isArray(jamaats)) jamaats = [];
+        if (!Array.isArray(followups)) followups = [];
+
+        // Auto-seed default buildings if empty or fresh
+        if (!config || !config.buildings || config.buildings.length === 0) {
+            config = {
+                buildings: [
+                    { name: "Building A", wings: ["Wing 1", "Wing 2"] },
+                    { name: "Building B", wings: ["A", "B", "C"] }
+                ]
+            };
+            safeSetItem('COLONY_CONFIG_V6', config);
+        }
+
+        let currentViewId = null, activeJamaatId = null, formExtraMahrams = [];
+
+        // --- LIFECYCLE INITIALIZATION ---
+        window.onload = () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('jDate').value = today;
+            const fuDue = document.getElementById('fuDue');
+            if (fuDue && !fuDue.value) fuDue.value = today;
+
+            initStandards();
+            loadDropdowns();
+            refreshHeadOfHouseOptions();
+            handleTypeChange();
+            updateStats();
+            updateBackupDisplay();
+            renderJamaats();
+            renderBuildingList();
+            renderColonyIndex();
+            renderFollowUps();
+            setFollowUpView(localStorage.getItem('COLONY_FU_VIEW') || 'index');
+            setupDummyHeadListeners();
+            updateDummyHeadButton();
+        };
+
+        function initStandards() {
+            const stds = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th", "FY", "SY", "TY", "4th Year UG", "PG", "Hifz", "Aalim"];
+            document.getElementById('talbaaStd').innerHTML = stds.map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+
+        function getTalbaaAllowedWaqts(std, cat) {
+            if (cat === 'Kid') return ['None', 'Sheroza'];
+            const s = String(std || '').trim();
+            const after10th = ['11th', '12th', 'FY', 'SY', 'TY', '4th Year UG', 'PG', 'Hifz', 'Aalim'];
+            if (after10th.includes(s)) return ['None', 'Sheroza', 'Ashra', 'Chilla'];
+            if (s === '10th') return ['None', 'Sheroza', 'Ashra'];
+            return ['None', 'Sheroza'];
+        }
+
+        function getMasturaatCounts(record) {
+            const c = record?.masturaatCounts || {};
+            const counts = {
+                sheroza: parseInt(c.sheroza, 10) || 0,
+                ashra: parseInt(c.ashra, 10) || 0,
+                chilla: parseInt(c.chilla, 10) || 0,
+                twoMaah: parseInt(c.twoMaah, 10) || 0
+            };
+            if (record?.waqt && record.waqt !== 'None') {
+                const n = Math.max(1, parseInt(record.count, 10) || 1);
+                if (record.waqt === 'Sheroza') counts.sheroza = Math.max(counts.sheroza, n);
+                if (record.waqt === 'Ashra') {
+                    counts.sheroza = Math.max(counts.sheroza, 3);
+                    counts.ashra = Math.max(counts.ashra, n);
+                }
+                if (record.waqt === 'Chilla') {
+                    counts.sheroza = Math.max(counts.sheroza, 3);
+                    counts.ashra = Math.max(counts.ashra, 2);
+                    counts.chilla = Math.max(counts.chilla, n);
+                }
+                if (record.waqt === '2 Maah') {
+                    counts.sheroza = Math.max(counts.sheroza, 3);
+                    counts.ashra = Math.max(counts.ashra, 3);
+                    counts.chilla = Math.max(counts.chilla, 1);
+                    counts.twoMaah = Math.max(counts.twoMaah, n);
+                }
+            }
+            return counts;
+        }
+
+        function getMasturaatCandidateMahrams(record) {
+            const seen = new Set();
+            const list = [];
+            const pushMard = (mard, relation) => {
+                if (!mard || mard.type !== 'Mard' || seen.has(mard.id)) return;
+                seen.add(mard.id);
+                list.push({ mard, relation: relation || getMasturaatRelationForMard(record, mard.id) });
+            };
+            if (Array.isArray(record?.mahrams)) {
+                record.mahrams.forEach(entry => {
+                    const mard = db.find(x => x.id === entry.mardId);
+                    pushMard(mard, entry.relation);
+                });
+            }
+            const primaryId = record?.mahramId || record?.linkId;
+            if (primaryId) {
+                pushMard(db.find(x => x.id === primaryId), record?.mahramRelation);
+            }
+            const hk = getHouseKey(record);
+            if (hk.replace(/\|/g, '')) {
+                db.filter(x => x.type === 'Mard' && getHouseKey(x) === hk).forEach(m => {
+                    pushMard(m, getMasturaatRelationForMard(record, m.id));
+                });
+            }
+            return list;
+        }
+
+        function refreshExtraMahramOptions() {
+            const sel = document.getElementById('extraMahramSelect');
+            if (!sel) return;
+            const primaryId = (document.getElementById('linkId')?.value || '').trim();
+            const mards = db.filter(x => x.type === 'Mard' && x.id !== primaryId);
+            sel.innerHTML = mards.length
+                ? mards.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.name)} (${escapeHTML(m.bldg || '')} #${escapeHTML(m.flat || '')})</option>`).join('')
+                : '<option value="">No other Mard found</option>';
+        }
+
+        function renderExtraMahrams() {
+            const box = document.getElementById('extraMahramsList');
+            if (!box) return;
+            refreshExtraMahramOptions();
+            if (!formExtraMahrams.length) {
+                box.innerHTML = '';
+                return;
+            }
+            box.innerHTML = formExtraMahrams.map(entry => {
+                const mard = db.find(x => x.id === entry.mardId);
+                const label = mard ? `${entry.relation} of ${mard.name}` : `${entry.relation} (${entry.mardId})`;
+                return `
+                    <span class="wing-chip extra-mahram-chip">
+                        ${escapeHTML(label)}
+                        <button type="button" class="chip-remove-btn" aria-label="Remove Mahram" title="Remove Mahram" onclick="removeExtraMahram('${escapeHTML(entry.mardId)}')">&times;</button>
+                    </span>
+                `;
+            }).join('');
+        }
+
+        function addExtraMahram() {
+            const mardId = document.getElementById('extraMahramSelect')?.value;
+            const relation = document.getElementById('extraMahramRel')?.value || 'Mother';
+            const primaryId = (document.getElementById('linkId')?.value || '').trim();
+            if (!mardId) {
+                showToast("Select a Mard to add as additional Mahram", "info");
+                return;
+            }
+            if (mardId === primaryId) {
+                showToast("Already selected as primary Mahram", "info");
+                return;
+            }
+            const idx = formExtraMahrams.findIndex(m => m.mardId === mardId);
+            if (idx >= 0) formExtraMahrams[idx] = { mardId, relation };
+            else formExtraMahrams.push({ mardId, relation });
+            renderExtraMahrams();
+        }
+
+        function removeExtraMahram(mardId) {
+            formExtraMahrams = formExtraMahrams.filter(m => m.mardId !== mardId);
+            renderExtraMahrams();
+        }
+
+        function getMasturaatRelationForMard(record, mardId) {
+            if (!record) return 'Wife';
+            if (Array.isArray(record.mahrams) && mardId) {
+                const hit = record.mahrams.find(m => m.mardId === mardId);
+                if (hit?.relation) return hit.relation;
+            }
+            return record.mahramRelation || 'Wife';
+        }
+
+        function formatMasturaatNameForMard(record, mardId) {
+            const mard = mardId ? db.find(x => x.id === mardId) : null;
+            const rel = getMasturaatRelationForMard(record, mardId);
+            return mard ? `${rel} of ${mard.name}` : (record?.name || rel);
+        }
+
+        function getMasturaatEligibility(record, accompanyingMardId) {
+            const counts = getMasturaatCounts(record);
+            const waqtRanks = { 'None': 0, 'Sheroza': 1, 'Ashra': 2, 'Chilla': 3, '2 Maah': 4 };
+            const ownRank = waqtRanks[record?.waqt || 'None'] || 0;
+            const targetMardId = accompanyingMardId || record?.mahramId || record?.linkId;
+            const mahram = targetMardId ? db.find(x => x.id === targetMardId) : null;
+            const mahramWaqt = mahram?.waqt || 'None';
+
+            const mahramMaxRank = (() => {
+                if (mahramWaqt === '5 Maah' || mahramWaqt === 'Berun') return 4; // 2 Maah
+                if (mahramWaqt === '4 Maah') return 3; // Chilla (40 Days)
+                if (mahramWaqt === 'Chilla') return 2; // Ashra (10 Days)
+                return 1; // Sheroza (3 Days)
+            })();
+
+            const order = ['None', 'Sheroza', 'Ashra', 'Chilla', '2 Maah'];
+            const allowed = ['None'];
+            const reasons = {};
+
+            // 3 Days (Sheroza): always allowed if Mahram exists
+            allowed.push('Sheroza');
+
+            // 10 Days (Ashra)
+            if (ownRank < 2 && counts.sheroza < 3) {
+                reasons['Ashra'] = `Requires 3x 3-Day Jamaats first (${counts.sheroza}/3)`;
+            } else if (mahramMaxRank < 2) {
+                reasons['Ashra'] = `Mahram (${mahram?.name || 'unlinked'}) has ${mahramWaqt}; needs 40 Days for 10-Day Masturaat`;
+            } else {
+                allowed.push('Ashra');
+            }
+
+            // 40 Days (Chilla)
+            if (ownRank < 3 && counts.ashra < 2) {
+                reasons['Chilla'] = `Requires 2x 10-Day Jamaats first (${counts.ashra}/2)`;
+            } else if (mahramMaxRank < 3) {
+                reasons['Chilla'] = `Mahram (${mahram?.name || 'unlinked'}) has ${mahramWaqt}; needs 4 Maah for 40-Day Masturaat`;
+            } else {
+                allowed.push('Chilla');
+            }
+
+            // 2 Maah
+            if (ownRank < 4 && (counts.ashra < 3 || counts.chilla < 1)) {
+                reasons['2 Maah'] = `Requires 3x 10-Day (${counts.ashra}/3) & 1x 40-Day (${counts.chilla}/1)`;
+            } else if (mahramMaxRank < 4) {
+                reasons['2 Maah'] = `Mahram (${mahram?.name || 'unlinked'}) has ${mahramWaqt}; needs 5 Maah for 2-Maah Masturaat`;
+            } else {
+                allowed.push('2 Maah');
+            }
+
+            return { allowed, reasons, order, counts, mahram };
+        }
+
+        function updateMasturaatPreview() {
+            const type = document.getElementById('type')?.value;
+            const preview = document.getElementById('masturaatNamePreview');
+            if (!preview) return;
+            if (type !== 'Masturaat') {
+                preview.textContent = '';
+                return;
+            }
+            const rel = document.getElementById('masturaatRelation')?.value || 'Ahliya';
+            const linkId = (document.getElementById('linkId')?.value || '').trim();
+            const mahram = linkId ? db.find(x => x.id === linkId) : null;
+            preview.textContent = mahram
+                ? `Saved as: ${rel} of ${mahram.name}`
+                : 'Select a Mahram (Adult Mard) below to format identity.';
+        }
+
+        window.getTalbaaAllowedWaqts = getTalbaaAllowedWaqts;
+        window.getMasturaatEligibility = getMasturaatEligibility;
+        window.updateMasturaatPreview = updateMasturaatPreview;
+
+        // --- P1 UX NOTIFICATIONS & MODAL DIALOGS ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'fadeIn 0.3s ease-in reverse forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function showConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirmModal');
+            document.getElementById('confirmTitle').innerText = title;
+            document.getElementById('confirmMsg').innerText = message;
+            modal.style.display = 'flex';
+
+            const cancelBtn = document.getElementById('confirmCancelBtn');
+            const okBtn = document.getElementById('confirmOkBtn');
+
+            const cleanup = () => {
+                modal.style.display = 'none';
+                cancelBtn.onclick = null;
+                okBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = () => cleanup();
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        // --- P3 RELATIONAL HOUSEHOLD GRAPH ---
+        function refreshHeadOfHouseOptions() {
+            const search = document.getElementById('headOfHouseSearch');
+            if (search) search.placeholder = 'Type head of family name...';
+        }
+
+        function fetchAddressFromLink() {
+            const targetId = document.getElementById('linkId').value.trim();
+            const msg = document.getElementById('linkMsg');
+            const p = db.find(x => x.id.toLowerCase() === targetId.toLowerCase());
+
+            if (p) {
+                document.getElementById('bldgSelect').value = p.bldg;
+                syncWings();
+                document.getElementById('wingSelect').value = p.wing || '';
+                document.getElementById('floor').value = p.floor || '';
+                document.getElementById('flat').value = p.flat || '';
+                document.getElementById('headOfHouseSearch').value = p.name;
+
+                msg.innerText = `Linked to: ${p.name} (${p.bldg} ${p.wing || ''} #${p.flat})`;
+                msg.style.display = 'block';
+                msg.style.color = "var(--success)";
+            } else {
+                if (targetId) {
+                    msg.innerText = "Member ID not found";
+                    msg.style.color = "var(--danger)";
+                    msg.style.display = 'block';
+                } else {
+                    msg.style.display = 'none';
+                    msg.style.color = "var(--success)";
+                }
+            }
+            updateMasturaatPreview();
+            updateDummyHeadButton();
+        }
+
+        function viewLinkedHead() {
+            const targetId = document.getElementById('viewLink').dataset.linkId;
+            if (targetId) {
+                viewProfile(targetId);
+            }
+        }
+
+        // --- NATURAL SORTING ---
+        function smartSort(a, b) {
+            if (a.bldg !== b.bldg) return (a.bldg || "").localeCompare(b.bldg || "");
+            if (a.wing !== b.wing) return (a.wing || "").localeCompare(b.wing || "", undefined, { numeric: true, sensitivity: 'base' });
+            if (parseInt(a.floor) !== parseInt(b.floor)) return (parseInt(a.floor) || 0) - (parseInt(b.floor) || 0);
+            return (a.flat || "").localeCompare(b.flat || "", undefined, { numeric: true, sensitivity: 'base' });
+        }
+
+        // --- NAVIGATION ---
+        function navTo(page, el) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (el) el.classList.add('active');
+            navToPage(page);
+        }
+
+        function navToPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(page);
+            if (target) target.classList.add('active');
+            if (page === 'stats') {
+                updateStats();
+                renderChart();
+            }
+            if (page === 'entry') {
+                refreshHeadOfHouseOptions();
+                updateDummyHeadButton();
+            }
+            if (page === 'followup') {
+                renderColonyIndex();
+                renderFollowUps();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- FORM HANDLING & ENTRY MANAGEMENT ---
+        function handleTypeChange() {
+            const type = document.getElementById('type').value;
+            const slot2 = document.getElementById('slot2Select');
+            const talbaaSec = document.getElementById('talbaaSection');
+            const contact = document.getElementById('contactGroup');
+            const link = document.getElementById('linkGroup');
+            const linkLabel = document.getElementById('linkGroupLabel');
+            const mardHead = document.getElementById('mardHeadGroup');
+            const checkbox = document.getElementById('mardIsHead');
+            const nameGroup = document.getElementById('nameGroup');
+            const nameInput = document.getElementById('name');
+            const relGroup = document.getElementById('masturaatRelationGroup');
+
+            talbaaSec.classList.add('hidden');
+            contact.classList.remove('hidden');
+            link.classList.add('hidden');
+            mardHead.classList.add('hidden');
+            if (nameGroup) nameGroup.classList.toggle('hidden', type === 'Masturaat');
+            if (nameInput) nameInput.required = type !== 'Masturaat';
+            if (relGroup) relGroup.classList.toggle('hidden', type !== 'Masturaat');
+            if (linkLabel) linkLabel.innerText = type === 'Masturaat' ? 'Mahram (Adult Mard) *' : 'Head of House';
+            checkbox.disabled = type !== 'Mard';
+
+            let opts = [];
+            if (type === 'Talbaa') {
+                document.getElementById('slot2Label').innerText = "Category";
+                opts = ['Kid', 'Youth'];
+                talbaaSec.classList.remove('hidden');
+                link.classList.remove('hidden');
+            } else {
+                document.getElementById('slot2Label').innerText = "Highest Waqt";
+                opts = type === 'Masturaat' ? ['None', 'Sheroza', 'Ashra', 'Chilla', '2 Maah'] : ['None', 'Sheroza', 'Ashra', 'Chilla', '4 Maah', '5 Maah'];
+                if (type === 'Masturaat') {
+                    contact.classList.add('hidden');
+                    link.classList.remove('hidden');
+                }
+                if (type === 'Mard') {
+                    mardHead.classList.remove('hidden');
+                    requestAnimationFrame(handleMardHeadChange);
+                }
+            }
+            slot2.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+            handleSlot2Change();
+            updateMasturaatPreview();
+            if (type === 'Masturaat') renderExtraMahrams();
+            updateDummyHeadButton();
+        }
+
+        function handleMardHeadChange() {
+            const type = document.getElementById('type').value;
+            const isHead = document.getElementById('mardIsHead').checked;
+            const link = document.getElementById('linkGroup');
+            if (type !== 'Mard') return;
+            link.classList.toggle('hidden', isHead);
+            updateDummyHeadButton();
+        }
+
+        function findHouseHeadForAddress(bldg, wing, floor, flat) {
+            const b = normalizeHouseValue(bldg);
+            const w = normalizeHouseValue(wing);
+            const fl = normalizeHouseValue(floor);
+            const ft = normalizeHouseValue(flat);
+            if (!b || !ft) return null;
+            return db.find(record =>
+                record?.type === 'Mard' &&
+                record?.isHouseHead === true &&
+                normalizeHouseValue(record.bldg) === b &&
+                normalizeHouseValue(record.wing) === w &&
+                normalizeHouseValue(record.floor) === fl &&
+                normalizeHouseValue(record.flat) === ft
+            ) || null;
+        }
+
+        function updateDummyHeadButton() {
+            const btn = document.getElementById('addDummyHeadBtn');
+            const linkGroup = document.getElementById('linkGroup');
+            if (!btn || !linkGroup) return;
+
+            const isLinkVisible = !linkGroup.classList.contains('hidden');
+            const bldg = normalizeHouseValue(document.getElementById('bldgSelect')?.value);
+            const wing = normalizeHouseValue(document.getElementById('wingSelect')?.value);
+            const floor = normalizeHouseValue(document.getElementById('floor')?.value);
+            const flat = normalizeHouseValue(document.getElementById('flat')?.value);
+            const linkId = (document.getElementById('linkId')?.value || '').trim();
+
+            const hasExistingHead = Boolean(findHouseHeadForAddress(bldg, wing, floor, flat));
+            const shouldShow = isLinkVisible && !linkId && !hasExistingHead;
+            btn.classList.toggle('hidden', !shouldShow);
+        }
+
+        function setupDummyHeadListeners() {
+            ['bldgSelect', 'wingSelect', 'floor', 'flat', 'headOfHouseSearch'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('input', () => {
+                    if (id === 'headOfHouseSearch' && !el.value.trim()) {
+                        document.getElementById('linkId').value = '';
+                        document.getElementById('linkMsg').style.display = 'none';
+                    }
+                    updateDummyHeadButton();
+                });
+                el.addEventListener('change', updateDummyHeadButton);
+            });
+        }
+
+        function createDummyHeadForFlat() {
+            const bldg = (document.getElementById('bldgSelect')?.value || '').trim().replace(/\s+/g, ' ');
+            const wing = (document.getElementById('wingSelect')?.value || '').trim().replace(/\s+/g, ' ');
+            const floor = (document.getElementById('floor')?.value || '').trim().replace(/\s+/g, ' ');
+            const flat = (document.getElementById('flat')?.value || '').trim().replace(/\s+/g, ' ');
+
+            if (!bldg || !flat) {
+                showToast("Enter Building and Flat No before adding a Dummy Head.", "error");
+                return;
+            }
+
+            const existingHead = findHouseHeadForAddress(bldg, wing, floor, flat);
+            if (existingHead) {
+                document.getElementById('linkId').value = existingHead.id;
+                document.getElementById('headOfHouseSearch').value = existingHead.name;
+                fetchAddressFromLink();
+                updateDummyHeadButton();
+                showToast(`Linked existing head: ${existingHead.name}`, "info");
+                return;
+            }
+
+            const now = new Date().toISOString();
+            const dummyHead = {
+                id: generateId('M'),
+                name: `${flat}' Head`,
+                type: 'Mard',
+                bldg,
+                wing,
+                floor,
+                flat,
+                waqt: 'None',
+                count: 1,
+                contact: '',
+                linkId: null,
+                isHouseHead: true,
+                notes: '',
+                talbaaCat: '',
+                talbaaStd: '',
+                talbaaAge: '',
+                talbaaConn: '',
+                timestamp: now,
+                createdAt: now,
+                updatedAt: now
+            };
+
+            db.push(dummyHead);
+            saveDB();
+            if (typeof window.refreshQuickSearchLists === 'function') window.refreshQuickSearchLists();
+            updateStats();
+            refreshHeadOfHouseOptions();
+
+            document.getElementById('linkId').value = dummyHead.id;
+            document.getElementById('headOfHouseSearch').value = dummyHead.name;
+            fetchAddressFromLink();
+            updateDummyHeadButton();
+            if (typeof window.updateStorageStatus === 'function') window.updateStorageStatus();
+            showToast(`Dummy head "${dummyHead.name}" created & linked`, "success");
+        }
+
+        function handleSlot2Change() {
+            const type = document.getElementById('type').value;
+            const val = document.getElementById('slot2Select').value;
+            const row = document.getElementById('effortRow');
+            const youthGrp = document.getElementById('youthWaqtGroup');
+
+            youthGrp.classList.add('hidden');
+            row.classList.remove('hidden');
+
+            if (type === 'Talbaa') {
+                if (val === 'Kid') {
+                    row.classList.add('hidden');
+                } else {
+                    youthGrp.classList.remove('hidden');
+                    const std = document.getElementById('talbaaStd')?.value || '9th';
+                    const allowed = getTalbaaAllowedWaqts(std, 'Youth');
+                    const youthSel = document.getElementById('youthWaqtSelect');
+                    const prev = youthSel.value;
+                    youthSel.innerHTML = allowed.map(o => `<option value="${o}">${o}</option>`).join('');
+                    if (allowed.includes(prev)) youthSel.value = prev;
+                }
+            }
+        }
+
+        function processSave() {
+            const type = document.getElementById('type').value;
+            const bldg = document.getElementById('bldgSelect').value;
+            const flat = document.getElementById('flat').value.trim();
+            const linkId = document.getElementById('linkId').value.trim();
+            let name = document.getElementById('name').value.trim();
+            let mahramRelation = '';
+
+            if (type === 'Masturaat') {
+                mahramRelation = document.getElementById('masturaatRelation')?.value || '';
+                const mahram = linkId ? db.find(x => x.id === linkId && x.type === 'Mard') : null;
+                if (!mahram || !mahramRelation) {
+                    showToast("Select a valid Mahram (Adult Mard) and Relation for Masturaat!", "error");
+                    return;
+                }
+                name = `${mahramRelation} of ${mahram.name}`;
+            }
+
+            if (!name || !bldg || !flat) {
+                showToast("Name, Building, and Flat are required!", "error");
+                return;
+            }
+
+            let waqt = type === 'Talbaa' && document.getElementById('slot2Select').value === 'Youth'
+                ? document.getElementById('youthWaqtSelect').value
+                : document.getElementById('slot2Select').value;
+
+            if (type === 'Talbaa') {
+                const cat = document.getElementById('slot2Select').value;
+                const std = document.getElementById('talbaaStd').value;
+                if (cat === 'Kid') {
+                    waqt = "N/A";
+                } else {
+                    const allowed = getTalbaaAllowedWaqts(std, cat);
+                    if (!allowed.includes(waqt)) {
+                        showToast(`Standard ${std} is only eligible up to ${allowed[allowed.length - 1]}.`, "error");
+                        return;
+                    }
+                }
+            }
+
+            const id = document.getElementById('editId').value || generateId('M');
+            const existing = db.find(r => r.id === id);
+            const entry = {
+                id,
+                name,
+                type,
+                bldg,
+                wing: document.getElementById('wingSelect').value || '',
+                floor: document.getElementById('floor').value || '',
+                flat,
+                waqt: waqt || 'None',
+                count: parseInt(document.getElementById('count').value) || 1,
+                contact: document.getElementById('contact').value.trim(),
+                linkId,
+                primaryHeadId: existing?.primaryHeadId || linkId,
+                mahramId: type === 'Masturaat' ? linkId : '',
+                mahramRelation: type === 'Masturaat' ? mahramRelation : '',
+                mahrams: type === 'Masturaat'
+                    ? (() => {
+                        const list = [{ mardId: linkId, relation: mahramRelation }];
+                        formExtraMahrams.forEach(entry => {
+                            if (entry?.mardId && entry.mardId !== linkId && !list.some(x => x.mardId === entry.mardId)) {
+                                list.push({ mardId: entry.mardId, relation: entry.relation || 'Mother' });
+                            }
+                        });
+                        return list;
+                    })()
+                    : undefined,
+                masturaatCounts: type === 'Masturaat'
+                    ? getMasturaatCounts({ waqt, count: parseInt(document.getElementById('count').value) || 1, masturaatCounts: existing?.masturaatCounts })
+                    : undefined,
+                isHouseHead: type === 'Mard' ? document.getElementById('mardIsHead').checked : false,
+                notes: document.getElementById('notes').value.trim(),
+                talbaaCat: type === 'Talbaa' ? document.getElementById('slot2Select').value : '',
+                talbaaStd: type === 'Talbaa' ? document.getElementById('talbaaStd').value : '',
+                talbaaAge: type === 'Talbaa' ? document.getElementById('talbaaAge').value : '',
+                talbaaConn: type === 'Talbaa' ? document.getElementById('talbaaConn').value : '',
+                timestamp: existing?.timestamp || new Date().toISOString()
+            };
+
+            const idx = db.findIndex(r => r.id === id);
+            if (idx > -1) {
+                db[idx] = entry;
+                showToast(`Record updated for ${name}`, 'success');
+            } else {
+                db.push(entry);
+                showToast(`New member registered (${id})`, 'success');
+            }
+
+            saveDB();
+            if (typeof window.refreshQuickSearchLists === 'function') window.refreshQuickSearchLists();
+            resetForm();
+            updateStats();
+            refreshHeadOfHouseOptions();
+        }
+
+        function resetForm() {
+            document.getElementById('editId').value = '';
+            document.getElementById('name').value = '';
+            document.getElementById('floor').value = '';
+            document.getElementById('flat').value = '';
+            document.getElementById('contact').value = '';
+            document.getElementById('linkId').value = '';
+            document.getElementById('headOfHouseSearch').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('talbaaAge').value = '';
+            document.getElementById('count').value = '1';
+            document.getElementById('mardIsHead').checked = false;
+            document.getElementById('mardHeadGroup').classList.add('hidden');
+            document.getElementById('linkMsg').style.display = 'none';
+            if (document.getElementById('masturaatRelation')) {
+                document.getElementById('masturaatRelation').value = 'Wife';
+            }
+            formExtraMahrams = [];
+            renderExtraMahrams();
+
+            document.getElementById('formHeader').innerText = "New Entry";
+            document.getElementById('saveBtn').innerText = "SAVE ENTRY";
+
+            document.getElementById('type').value = 'Mard';
+            handleTypeChange();
+            updateDummyHeadButton();
+        }
+
+        function triggerEdit(id) {
+            const r = db.find(x => x.id === id);
+            if (!r) return;
+
+            navTo('entry', document.querySelectorAll('.nav-item')[0]);
+
+            document.getElementById('editId').value = r.id;
+            document.getElementById('name').value = r.name;
+            document.getElementById('type').value = r.type;
+            handleTypeChange();
+
+            if (r.type === 'Talbaa') {
+                document.getElementById('slot2Select').value = r.talbaaCat || 'Youth';
+                handleSlot2Change();
+                if (r.talbaaCat === 'Youth') {
+                    document.getElementById('youthWaqtSelect').value = r.waqt || 'None';
+                }
+                document.getElementById('talbaaStd').value = r.talbaaStd || '1st';
+                document.getElementById('talbaaAge').value = r.talbaaAge || '';
+                document.getElementById('talbaaConn').value = r.talbaaConn || 'Yes';
+            } else {
+                document.getElementById('slot2Select').value = r.waqt || 'None';
+                if (r.type === 'Mard') {
+                    document.getElementById('mardIsHead').checked = r.isHouseHead === true;
+                    handleMardHeadChange();
+                }
+                if (r.type === 'Masturaat' && document.getElementById('masturaatRelation')) {
+                    document.getElementById('masturaatRelation').value = r.mahramRelation || 'Wife';
+                    const primaryId = r.mahramId || r.linkId || '';
+                    formExtraMahrams = Array.isArray(r.mahrams)
+                        ? r.mahrams.filter(m => m.mardId && m.mardId !== primaryId).map(m => ({ ...m }))
+                        : [];
+                    renderExtraMahrams();
+                }
+            }
+
+            document.getElementById('count').value = r.count || 1;
+            document.getElementById('bldgSelect').value = r.bldg;
+            syncWings();
+            document.getElementById('wingSelect').value = r.wing || '';
+            document.getElementById('floor').value = r.floor || '';
+            document.getElementById('flat').value = r.flat || '';
+            document.getElementById('contact').value = r.contact || '';
+            document.getElementById('linkId').value = r.linkId || '';
+            const linkedHead = r.linkId ? db.find(x => x.id === r.linkId) : null;
+            document.getElementById('headOfHouseSearch').value = linkedHead ? linkedHead.name : '';
+            document.getElementById('notes').value = r.notes || '';
+
+            document.getElementById('formHeader').innerText = "Edit Profile: " + r.name;
+            document.getElementById('saveBtn').innerText = "UPDATE RECORD";
+            updateDummyHeadButton();
+            closeProfile();
+        }
+
+        function handlePromote() {
+            const cat = document.getElementById('slot2Select').value;
+            if (cat === 'Kid') {
+                showConfirm("Promote Member", "Promote this student from KID to YOUTH?", () => {
+                    document.getElementById('slot2Select').value = 'Youth';
+                    handleSlot2Change();
+                    showToast("Promoted to Youth. Please set Youth Waqt.", "info");
+                });
+            } else if (cat === 'Youth') {
+                showConfirm("Promote Member", "Promote this brother from YOUTH to adult MARD?", () => {
+                    document.getElementById('type').value = 'Mard';
+                    handleTypeChange();
+                    document.getElementById('slot2Select').value = 'None';
+                    document.getElementById('promoteBtn').classList.add('hidden');
+                    showToast("Promoted to Mard registry.", "success");
+                });
+            }
+        }
+
+        // --- PROFILE MODAL & RELATIONAL HIERARCHY ---
+        function viewProfile(id) {
+            const r = db.find(x => x.id === id);
+            if (!r) return;
+
+            currentViewId = id;
+            document.getElementById('viewName').innerText = r.name;
+            document.getElementById('viewType').innerText = r.type;
+            document.getElementById('viewId').innerText = r.id;
+            document.getElementById('viewLoc').innerText = `${r.bldg} ${r.wing ? r.wing : ''}, Flat ${r.flat}${r.floor ? ' (Floor ' + r.floor + ')' : ''}`;
+
+            const eff = document.getElementById('viewEffortRow');
+            const tal = document.getElementById('viewTalbaaStats');
+
+            if (r.type === 'Talbaa') {
+                tal.classList.remove('hidden');
+                eff.classList.remove('hidden');
+                document.getElementById('viewCat').innerText = r.talbaaCat || '-';
+                document.getElementById('viewStd').innerText = r.talbaaStd || '-';
+                document.getElementById('viewAge').innerText = r.talbaaAge ? r.talbaaAge + ' yrs' : '-';
+                document.getElementById('viewConn').innerText = r.talbaaConn || '-';
+                if (r.talbaaCat === 'Kid') {
+                    eff.classList.add('hidden');
+                } else {
+                    document.getElementById('viewWaqt').innerText = r.waqt || 'None';
+                    document.getElementById('viewCount').innerText = r.count || '1';
+                }
+            } else {
+                tal.classList.add('hidden');
+                eff.classList.remove('hidden');
+                document.getElementById('viewWaqt').innerText = r.waqt || 'None';
+                document.getElementById('viewCount').innerText = r.count || '1';
+            }
+
+            // Head of House link resolution
+            const linkRow = document.getElementById('viewLinkRow');
+            const linkSpan = document.getElementById('viewLink');
+            if (r.linkId) {
+                const head = db.find(x => x.id === r.linkId);
+                linkSpan.innerText = head ? `${head.name} [${r.linkId}]` : r.linkId;
+                linkSpan.dataset.linkId = r.linkId;
+                linkRow.classList.remove('hidden');
+            } else {
+                linkRow.classList.add('hidden');
+            }
+
+            // If this member is a Mard (potential head), list children & wives linked to him
+            const familyCluster = document.getElementById('viewFamilyCluster');
+            const familyList = document.getElementById('viewFamilyList');
+            const roleBadge = document.getElementById('viewFamilyRole');
+
+            if (r.type === 'Mard') {
+                const isHead = r.isHouseHead === true;
+                roleBadge.innerText = isHead ? "Head of House" : "Mard Member";
+                document.getElementById('promoteHeadBtn').classList.toggle('hidden', isHead);
+                if (isHead) {
+                    const dependents = db.filter(x => x.linkId === r.id);
+                    if (dependents.length > 0) {
+                        familyCluster.classList.remove('hidden');
+                        familyList.innerHTML = dependents.map(d => `
+                            <div style="display:flex; justify-content:space-between; align-items:center; background:#222; padding:6px 10px; border-radius:6px; cursor:pointer;" onclick="viewProfile('${d.id}')">
+                                <span style="font-size:12px; font-weight:600;">${escapeHTML(d.name)} <small style="color:#aaa;">(${escapeHTML(d.type)}${d.talbaaCat ? ' - ' + escapeHTML(d.talbaaCat) : ''})</small></span>
+                                <span style="color:var(--primary); font-size:11px;">VIEW ➔</span>
+                            </div>
+                        `).join('');
+                    } else {
+                        familyCluster.classList.add('hidden');
+                    }
+                } else {
+                    familyCluster.classList.add('hidden');
+                }
+            } else {
+                roleBadge.innerText = r.type === 'Masturaat' ? "Dependent / Masturaat" : `Student (${r.talbaaCat || 'Talbaa'})`;
+                familyCluster.classList.add('hidden');
+                document.getElementById('promoteHeadBtn').classList.add('hidden');
+            }
+
+            document.getElementById('viewContact').innerText = r.contact || '-';
+            document.getElementById('viewNotes').innerText = r.notes || 'No extra notes recorded.';
+            document.getElementById('profileModal').style.display = 'flex';
+        }
+
+        function closeProfile() {
+            document.getElementById('profileModal').style.display = 'none';
+        }
+
+        function editFromProfile() {
+            closeProfile();
+            triggerEdit(currentViewId);
+        }
+
+        function copyId() {
+            const id = document.getElementById('viewId').innerText;
+            navigator.clipboard.writeText(id).then(() => {
+                showToast(`Copied ID: ${id}`, 'info');
+            });
+        }
+
+        function promoteMardToHead() {
+            if (!currentViewId) return;
+            const record = db.find(r => r.id === currentViewId);
+            if (!record || record.type !== 'Mard' || record.isHouseHead === true) return;
+
+            const existingHead = db.find(r =>
+                r.id !== record.id &&
+                r.type === 'Mard' &&
+                r.isHouseHead === true &&
+                (r.bldg || '').toLowerCase() === (record.bldg || '').toLowerCase() &&
+                (r.wing || '').toLowerCase() === (record.wing || '').toLowerCase() &&
+                (r.floor || '').toLowerCase() === (record.floor || '').toLowerCase() &&
+                (r.flat || '').toLowerCase() === (record.flat || '').toLowerCase()
+            );
+
+            if (existingHead) {
+                showToast("A Head of the Family already exists for this house. Saving as a normal entry.", "error");
+                return;
+            }
+
+            showConfirm(
+                "Promote to Head of House",
+                `${record.name} will become the Head of this house. Continue?`,
+                () => {
+                    db.forEach(r => {
+                        if (r.type === 'Mard' &&
+                            (r.bldg || '').toLowerCase() === (record.bldg || '').toLowerCase() &&
+                            (r.wing || '').toLowerCase() === (record.wing || '').toLowerCase() &&
+                            (r.floor || '').toLowerCase() === (record.floor || '').toLowerCase() &&
+                            (r.flat || '').toLowerCase() === (record.flat || '').toLowerCase()) {
+                            r.isHouseHead = r.id === record.id;
+                            r.linkId = r.id === record.id ? '' : record.id;
+                        }
+                    });
+                    record.isHouseHead = true;
+                    record.linkId = '';
+                    saveDB();
+                    refreshHeadOfHouseOptions();
+                    closeProfile();
+                    showToast(`${record.name} promoted to Head of House`, "success");
+                }
+            );
+        }
+
+        function deleteMemberFromProfile() {
+            if (!currentViewId) return;
+            const record = db.find(r => r.id === currentViewId);
+            if (!record) return;
+
+            showConfirm(
+                "Delete Member • Confirmation 1/3",
+                `Are you sure you want to delete ${record.name}?`,
+                () => showConfirm(
+                    "Delete Member • Confirmation 2/3",
+                    "This action cannot be undone. Confirm again?",
+                    () => showConfirm(
+                        "Delete Member • Final Confirmation 3/3",
+                        "Permanently delete this member record?",
+                        () => {
+                            const deletedWasHead = record.type === 'Mard' && record.isHouseHead === true;
+                            const dependents = db.filter(r => r.linkId === record.id);
+                            db.splice(0, db.length, ...db.filter(r => r.id !== record.id));
+                            if (deletedWasHead) {
+                                const replacement = dependents.find(r => r.type === 'Mard') || dependents[0];
+                                if (replacement) {
+                                    replacement.isHouseHead = replacement.type === 'Mard';
+                                    replacement.linkId = '';
+                                    dependents.filter(r => r.id !== replacement.id).forEach(r => {
+                                        r.linkId = replacement.type === 'Mard' ? replacement.id : '';
+                                    });
+                                } else {
+                                    dependents.forEach(r => { r.linkId = ''; });
+                                }
+                            } else {
+                                db.forEach(r => {
+                                    if (r.linkId === record.id) r.linkId = '';
+                                });
+                            }
+                            jamaats.forEach(j => {
+                                j.members = j.members.filter(m => m.id !== record.id);
+                            });
+                            reconcileHouseHeads(db);
+                            saveDB();
+                            saveJamaats();
+                            closeProfile();
+                            updateStats();
+                            refreshHeadOfHouseOptions();
+                            handleAdvSearch();
+                            showToast("Member record deleted", "success");
+                        }
+                    )
+                )
+            );
+        }
+
+        // --- DIRECTORY & ADVANCED SEARCH ---
+        function handleAdvSearch() {
+            const n = val('sName'), b = val('sBldg'), w = val('sWing'), f = val('sFlat'), note = val('sNotes');
+            const res = db.filter(r =>
+                (!n || r.name.toLowerCase().includes(n)) &&
+                (!b || (r.bldg && r.bldg.toLowerCase().includes(b))) &&
+                (!w || (r.wing && r.wing.toLowerCase().includes(w))) &&
+                (!f || (r.flat && r.flat.toLowerCase().includes(f))) &&
+                (!note || (r.notes && r.notes.toLowerCase().includes(note)) || r.id.toLowerCase().includes(note) || (r.contact && r.contact.toLowerCase().includes(note)))
+            ).sort(smartSort);
+
+            const container = document.getElementById('searchList');
+            if (res.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#666; font-size:13px;">No matching records found.</p>';
+                return;
+            }
+
+            container.innerHTML = res.map(r => `
+                <div class="list-card" onclick="viewProfile('${r.id}')">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                               <strong>${escapeHTML(r.name)}</strong>
+                        <span style="font-size:10px; color:#aaa; font-weight:700; text-transform:uppercase;">${escapeHTML(r.type)}</span>
+                    </div>
+                    <p>${escapeHTML(r.bldg)} ${r.wing ? escapeHTML(r.wing) : ''} • Flat ${escapeHTML(r.flat)} • Waqt: <span style="color:var(--primary); font-weight:600;">${escapeHTML(r.waqt || '-')}</span></p>
+                </div>
+            `).join('');
+        }
+
+        function searchFamily() {
+            const b = document.getElementById('fBldgSelect').value;
+            const w = document.getElementById('fWingSelect').value;
+            const f = val('fFlat');
+
+            if (!f) {
+                showToast("Please enter a flat number", "info");
+                return;
+            }
+
+            const mems = db.filter(r =>
+                r.bldg === b &&
+                ((!w && !r.wing) || r.wing === w) &&
+                r.flat.toLowerCase() === f
+            );
+
+            const resBox = document.getElementById('familyResult');
+            if (!mems.length) {
+                resBox.innerHTML = '<div class="family-card" style="text-align:center; color:#888;">No members registered at this flat yet.</div>';
+                return;
+            }
+
+            let html = `
+                <div class="family-card">
+                    <h3 style="margin-top:0; color:#fff; font-size:14px; border-bottom:1px solid #333; padding-bottom:8px;">
+                        🏠 ${escapeHTML(b)} ${w ? 'Wing ' + escapeHTML(w) : ''} - Flat ${escapeHTML(f)} (${mems.length} Registered)
+                    </h3>
+            `;
+
+;
+
+            mems.forEach(m => {
+                const isHead = m.type === 'Mard' && m.isHouseHead === true;
+                html += `
+                    <div class="family-member" onclick="viewProfile('${m.id}')">
+                        <div>
+                            <strong style="font-size:14px; color:#fff;">${escapeHTML(m.name)}</strong>
+                            <div style="font-size:11px; color:#aaa; margin-top:2px;">
+                                Waqt: <span style="color:var(--primary)">${escapeHTML(m.waqt || '-')}</span> • Phone: ${escapeHTML(m.contact || 'N/A')}
+                            </div>
+                                                                                             </div>
+                        <span class="family-tag ${isHead ? 'head' : ''}">${isHead ? 'Head (Mard)' : m.type}</span>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            resBox.innerHTML = html;
+        }
+
+        // --- TASHQEEL EXPEDITION WORKFLOW & P2 REPORTING ---
+        function createJamaat() {
+            const type = document.getElementById('jType').value;
+            const date = document.getElementById('jDate').value;
+
+            if (!date) {
+                showToast("Please select departure date", "error");
+                return;
+            }
+
+            const newJ = {
+                id: generateId('J'),
+                type,
+                date,
+                members: [],
+                completed: false,
+                createdTimestamp: new Date().toISOString()
+            };
+
+            jamaats.push(newJ);
+            saveJamaats();
+            renderJamaats();
+            showToast(`Jamaat created: ${type}`, 'success');
+        }
+
+        function deleteJamaat(id) {
+            showConfirm("Delete Jamaat", "Are you sure you want to delete this Jamaat record?", () => {
+                jamaats.splice(0, jamaats.length, ...jamaats.filter(j => j.id !== id));
+                saveJamaats();
+                renderJamaats();
+                showToast("Jamaat record deleted", "info");
+            });
+        }
+
+        function renderJamaats() {
+            const act = document.getElementById('jamaatList');
+            const hist = document.getElementById('jamaatHistory');
+            act.innerHTML = '';
+            hist.innerHTML = '';
+
+            const sorted = [...jamaats].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sorted.forEach(j => {
+                const card = `
+                    <div class="list-card" onclick="openJamaatDetail('${j.id}')">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <strong>${escapeHTML(j.type)}</strong>
+                                <p>📅 ${escapeHTML(j.date)} • 👥 ${j.members.length} Members</p>
+                            </div>
+                            <button type="button" class="btn-danger btn-icon" aria-label="Delete Jamaat" title="Delete Jamaat" onclick="event.stopPropagation(); deleteJamaat('${j.id}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-trash"></use></svg></button>
+                        </div>
+                    </div>
+                `;
+                if (j.completed) {
+                    hist.innerHTML += card;
+                } else {
+                    act.innerHTML += card;
+                }
+            });
+
+            if (!act.innerHTML) act.innerHTML = '<p style="color:#666; text-align:center; font-size:13px;">No active Jamaats right now.</p>';
+            if (!hist.innerHTML) hist.innerHTML = '<p style="color:#666; text-align:center; font-size:13px;">No past Jamaat history yet.</p>';
+        }
+
+        function openJamaatDetail(id) {
+            activeJamaatId = id;
+            window.activeJamaatId = id;
+            const j = jamaats.find(x => x.id === id);
+            if (!j) return;
+
+            document.getElementById('jdTitle').innerText = j.type;
+            document.getElementById('jdMeta').innerText = `Date: ${j.date} • ${j.completed ? 'Status: COMPLETED' : 'Status: ACTIVE'}`;
+
+            ['jdName', 'jdBldg', 'jdWing', 'jdFlat'].forEach(i => document.getElementById(i).value = '');
+            document.getElementById('jdSearchResults').innerHTML = '';
+
+            document.getElementById('jdAddCard').style.display = j.completed ? 'none' : 'block';
+            document.getElementById('jdCompleteBtn').style.display = j.completed ? 'none' : 'block';
+
+            if (Array.isArray(j.members)) {
+                const seenIds = new Set();
+                j.members = j.members.filter(m => {
+                    const key = m.masturaatId || m.id;
+                    if (!key || seenIds.has(key)) return false;
+                    seenIds.add(key);
+                    return true;
+                });
+            }
+
+            renderJamaatMembers();
+            navToPage('jamaatDetail');
+        }
+
+        function closeJamaatDetail() {
+            activeJamaatId = null;
+            window.activeJamaatId = null;
+            navTo('tashqeel', document.querySelectorAll('.nav-item')[2]);
+            renderJamaats();
+        }
+
+        function handleJDSearch() {
+            const n = val('jdName'), b = val('jdBldg'), w = val('jdWing'), f = val('jdFlat');
+            const box = document.getElementById('jdSearchResults');
+            box.innerHTML = '';
+
+            if (!n && !b && !w && !f) return;
+
+            const hits = db.filter(r =>
+                (!n || r.name.toLowerCase().includes(n)) &&
+                (!b || r.bldg.toLowerCase().includes(b)) &&
+                (!w || (r.wing && r.wing.toLowerCase().includes(w))) &&
+                (!f || (r.flat && r.flat.toLowerCase().includes(f)))
+            ).slice(0, 8);
+
+            if (!hits.length) {
+                box.innerHTML = '<div style="padding:10px; color:#777; text-align:center;">No matching members found</div>';
+                return;
+            }
+
+            hits.forEach(p => {
+                box.innerHTML += `
+                    <div class="live-res" onclick="addJMember('${p.id}')">
+                        <strong>${escapeHTML(p.name)}</strong> <small style="color:var(--primary);">(${escapeHTML(p.type)})</small><br>
+                        <span style="color:#888; font-size:11px;">${escapeHTML(p.bldg)} ${escapeHTML(p.wing || '')} - Flat ${escapeHTML(p.flat)}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function normalizeJamaatWaqt(jType) {
+            let clean = String(jType || '').replace(' (F)', '').replace(' Masturaat', '');
+            if (clean.includes('Sheroza')) return 'Sheroza';
+            if (clean.includes('Ashra')) return 'Ashra';
+            if (clean.includes('Chilla')) return 'Chilla';
+            if (clean.includes('2 Maah')) return '2 Maah';
+            if (clean.includes('4 Maah')) return '4 Maah';
+            if (clean.includes('5 Maah')) return '5 Maah';
+            return clean || 'Sheroza';
+        }
+
+        function isMasturaatJamaat(j) {
+            return String(j?.type || '').includes('(F)') || String(j?.type || '').includes('Masturaat');
+        }
+
+        function addJMember(id) {
+            const j = jamaats.find(x => x.id === activeJamaatId);
+            if (!j) return;
+            if (j.members.find(m => (m.masturaatId || m.id) === id)) {
+                showToast("Member is already in this roster!", "info");
+                return;
+            }
+
+            const p = db.find(x => x.id === id);
+            if (!p) return;
+            const targetWaqt = normalizeJamaatWaqt(j.type);
+
+            if (p.type === 'Talbaa') {
+                const allowed = getTalbaaAllowedWaqts(p.talbaaStd, p.talbaaCat);
+                if (!allowed.includes(targetWaqt)) {
+                    showToast(`${p.name} (${p.talbaaStd || p.talbaaCat}) is not eligible for ${targetWaqt}. Allowed: ${allowed.filter(w => w !== 'None').join(', ')}.`, "error");
+                    return;
+                }
+            }
+
+            if (isMasturaatJamaat(j)) {
+                if (p.type !== 'Masturaat') {
+                    showToast("Select a Masturaat record for a Masturaat Jamaat (her Mahram Mard is paired automatically).", "error");
+                    return;
+                }
+                const candidates = getMasturaatCandidateMahrams(p);
+                if (!candidates.length) {
+                    showToast(`${p.name} has no linked Mahram (Adult Mard). Link a Mahram first.`, "error");
+                    return;
+                }
+                const eligiblePair = candidates.find(c => getMasturaatEligibility(p, c.mard.id).allowed.includes(targetWaqt));
+                if (!eligiblePair) {
+                    const firstElig = getMasturaatEligibility(p, candidates[0].mard.id);
+                    showToast(firstElig.reasons[targetWaqt] || `${p.name} is not eligible for ${targetWaqt}.`, "error");
+                    return;
+                }
+                j.members.push({
+                    id: p.id,
+                    masturaatId: p.id,
+                    name: formatMasturaatNameForMard(p, eligiblePair.mard.id),
+                    mahramId: eligiblePair.mard.id,
+                    mahramName: eligiblePair.mard.name,
+                    relation: eligiblePair.relation,
+                    done: false
+                });
+            } else {
+                j.members.push({ id: p.id, name: p.name, done: false });
+            }
+
+            saveJamaats();
+
+            document.getElementById('jdSearchResults').innerHTML = '';
+            ['jdName', 'jdBldg', 'jdWing', 'jdFlat'].forEach(i => document.getElementById(i).value = '');
+            renderJamaatMembers();
+            showToast(`${p.name} added to roster`, "success");
+        }
+
+        function changeMasturaatPairMahram(masturaatId, newMardId) {
+            const j = jamaats.find(x => x.id === activeJamaatId);
+            if (!j || j.completed) return;
+            const m = j.members.find(x => (x.masturaatId || x.id) === masturaatId);
+            const p = db.find(x => x.id === masturaatId);
+            const newMard = db.find(x => x.id === newMardId && x.type === 'Mard');
+            if (!m || !p || !newMard) return;
+
+            const targetWaqt = normalizeJamaatWaqt(j.type);
+            const elig = getMasturaatEligibility(p, newMardId);
+            if (!elig.allowed.includes(targetWaqt)) {
+                showToast(elig.reasons[targetWaqt] || `${newMard.name} cannot accompany for ${targetWaqt}.`, "error");
+                renderJamaatMembers();
+                return;
+            }
+
+            m.mahramId = newMard.id;
+            m.mahramName = newMard.name;
+            m.relation = getMasturaatRelationForMard(p, newMard.id);
+            m.name = formatMasturaatNameForMard(p, newMard.id);
+            saveJamaats();
+            renderJamaatMembers();
+            showToast(`Paired with ${newMard.name} (${m.name})`, "success");
+        }
+
+        function removeJMember(mid) {
+            const j = jamaats.find(x => x.id === activeJamaatId);
+            if (!j || j.completed) return;
+            j.members = j.members.filter(m => m.id !== mid);
+            saveJamaats();
+            renderJamaatMembers();
+        }
+
+        function renderJamaatMembers() {
+            const j = jamaats.find(x => x.id === activeJamaatId);
+            if (!j) return;
+
+            const list = document.getElementById('jdMemberList');
+            list.innerHTML = '';
+
+            if (j.members.length === 0) {
+                list.innerHTML = '<div style="color:#666; text-align:center; padding:15px; border:1px dashed #333; border-radius:8px;">No members assigned yet. Use search above to add brothers/sisters.</div>';
+                return;
+            }
+
+            const masturaatMode = isMasturaatJamaat(j);
+            if (masturaatMode) {
+                list.innerHTML += `
+                    <div class="masturaat-pair-header">
+                        <span>Mard (Mahram)</span>
+                        <span>Masturaat (Relation)</span>
+                    </div>
+                `;
+            }
+
+            const seenRender = new Set();
+            j.members.forEach(m => {
+                const canonicalId = m.masturaatId || m.id;
+                if (seenRender.has(canonicalId)) return;
+                seenRender.add(canonicalId);
+                const del = j.completed ? '' : `<button type="button" class="btn-text-danger btn-icon" aria-label="Remove ${escapeHTML(m.name)}" title="Remove member" onclick="removeJMember('${m.id}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-trash"></use></svg></button>`;
+                const fuBtn = `<button type="button" class="btn-sec btn-icon" aria-label="Log follow-up for ${escapeHTML(m.name)}" title="${j.completed ? 'Log Completed Jamaat Follow-Up (5 Aamaal)' : 'Log Assigned Jamaat Follow-Up'}" onclick="markAttendedWithFollowUp('${canonicalId}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-followup-plus"></use></svg></button>`;
+                const checkTitle = j.completed ? 'Attended' : 'Mark Ready / Selected';
+                if (masturaatMode) {
+                    const p = db.find(x => x.id === canonicalId);
+                    const mahramId = m.mahramId || p?.mahramId || p?.linkId;
+                    const mahram = mahramId ? db.find(x => x.id === mahramId) : null;
+                    const mahramLabel = mahram ? mahram.name : (m.mahramName || 'Unlinked Mahram');
+                    const candidates = p ? getMasturaatCandidateMahrams(p) : [];
+                    const displayName = p && mahramId ? formatMasturaatNameForMard(p, mahramId) : m.name;
+                    const displayRel = p && mahramId ? getMasturaatRelationForMard(p, mahramId) : (m.relation || 'Masturaat');
+                    const mahramControl = !j.completed && candidates.length > 1
+                        ? `<select class="jd-mahram-select" aria-label="Select accompanying Mahram" onchange="changeMasturaatPairMahram('${canonicalId}', this.value)">
+                            ${candidates.map(c => `<option value="${escapeHTML(c.mard.id)}" ${c.mard.id === mahramId ? 'selected' : ''}>${escapeHTML(c.mard.name)} (${escapeHTML(c.mard.waqt || 'None')})</option>`).join('')}
+                           </select>`
+                        : `<strong style="color:#fff; font-size:14px;" onclick="${mahram ? `viewProfile('${mahram.id}')` : ''}">${escapeHTML(mahramLabel)}</strong>
+                           <small style="color:var(--muted); display:block;">Mahram (${escapeHTML(mahram?.waqt || '-')})</small>`;
+                    list.innerHTML += `
+                        <div class="check-row masturaat-pair-row">
+                            <div class="pair-col">
+                                ${mahramControl}
+                            </div>
+                            <div class="pair-col" style="cursor:pointer;" onclick="viewProfile('${canonicalId}')">
+                                <strong style="color:var(--primary); font-size:14px;">${escapeHTML(displayName)}</strong>
+                                <small style="color:var(--muted); display:block;">${escapeHTML(displayRel)}</small>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                ${del}
+                                ${fuBtn}
+                                <div class="check-box ${m.done ? 'checked' : ''}" onclick="toggleJMember('${m.id}')" title="${checkTitle}">✓</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    list.innerHTML += `
+                        <div class="check-row">
+                            <div style="flex:1; cursor:pointer;" onclick="viewProfile('${m.id}')">
+                                <strong style="color:#fff; font-size:14px;">${escapeHTML(m.name)}</strong>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                ${del}
+                                ${fuBtn}
+                                <div class="check-box ${m.done ? 'checked' : ''}" onclick="toggleJMember('${m.id}')" title="${checkTitle}">✓</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        function showJamaatDetails() {
+            const j = jamaats.find(x => x.id === activeJamaatId);
+            if (!j) return;
+            const list = document.getElementById('jdDetailsList');
+            if (j.members.length === 0) {
+                list.innerHTML = '<p>No members assigned yet.</p>';
+            } else {
+                list.innerHTML = j.members.map(m => {
+                    const r = db.find(x => x.id === m.id) || {};
+                    const addrParts = [
+                        r.bldg,
+                        r.wing ? 'Wing ' + r.wing : '',
+                        r.floor ? 'Floor ' + r.floor : '',
+                        r.flat ? 'Flat ' + r.flat : ''
+                    ].filter(Boolean);
+                    const address = addrParts.length ? addrParts.join(', ') : 'N/A';
+                    const phone = r.contact || 'N/A';
+                    const tel = r.contact ? `<a href="tel:${escapeHTML(String(r.contact).replace(/[^0-9+]/g, ''))}">${escapeHTML(phone)}</a>` : 'N/A';
+                    return `
+                        <div class="jd-detail-item">
+                            <strong>${escapeHTML(r.name || m.name)}</strong>
+                            <div><span>Address:</span> ${escapeHTML(address)}</div>
+                            <div><span>Phone:</span> ${tel}</div>
+                        </div>`;
+                }).join('');
+            }
+            document.getElementById('jdDetailsModal').style.display = 'flex';
+        }
+
+        function closeJamaatDetails() {
+            document.getElementById('jdDetailsModal').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeJamaatDetails();
+                closeFlatMetModal();
+                closeFlatFollowUpModal();
+                closeFlatAddFollowUpModal();
+                closeFlatInspectModal();
+            }
+        });
+
+        function getJamaatDays(jType) {
+            const clean = normalizeJamaatWaqt(jType);
+            if (clean === 'Sheroza') return 3;
+            if (clean === 'Ashra') return 10;
+            if (clean === 'Chilla') return 40;
+            if (clean === '2 Maah') return 60;
+            if (clean === '4 Maah') return 120;
+            if (clean === '5 Maah') return 150;
+            return null;
+        }
+
+        function getJamaatEndDate(j) {
+            const startRaw = j?.date || new Date().toISOString().split('T')[0];
+            const parts = String(startRaw).split('-').map(n => parseInt(n, 10));
+            const days = getJamaatDays(j?.type) || 0;
+            if (parts.length === 3 && !parts.some(Number.isNaN)) {
+                const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + days));
+                return d.toISOString().split('T')[0];
+            }
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            return d.toISOString().split('T')[0];
+        }
+        window.getJamaatEndDate = getJamaatEndDate;
+
+        function markAttendedWithFollowUp(memberId) {
+            const j = jamaats.find(x => x.id === activeJamaatId);
+            if (!j) return;
+            const m = j.members.find(x => (x.masturaatId || x.id) === memberId);
+            if (!m) return;
+            if (!j.completed && !m.done) {
+                m.done = true;
+                saveJamaats();
+            }
+
+            const p = db.find(x => x.id === memberId);
+            const isFemale = isMasturaatJamaat(j) || p?.type === 'Masturaat';
+            const days = getJamaatDays(j.type);
+            const status = isFemale
+                ? (days ? `Jamaat (${days} Days - F)` : 'Jamaat (F)')
+                : (days ? `Jamaat (${days} Days)` : 'Jamaat');
+            const mahramId = m.mahramId || p?.mahramId || p?.linkId;
+            const displayMember = isFemale && p && mahramId
+                ? formatMasturaatNameForMard(p, mahramId)
+                : (p?.name || m.name);
+
+            const targetMemberId = p?.id || memberId;
+            const existingFu = findExistingFollowUpForPerson(targetMemberId, displayMember);
+            if (existingFu) {
+                showToast(`Follow-up already exists for ${displayMember} (${existingFu.reason}). Delete it first before creating a new one.`, "error");
+                return;
+            }
+
+            const now = new Date().toISOString();
+            const isCompleted = j.completed === true;
+            const endDate = getJamaatEndDate(j);
+            const fuReason = isCompleted ? '5 Aamaal' : status;
+            const fuNote = isCompleted
+                ? `Completed ${j.type} (${j.date || 'N/A'} → ${endDate}) — Judna / 5 Aamaal`
+                : `Assigned to ${j.type} (${j.date || 'N/A'}) — Pending completion`;
+            followups.unshift({
+                id: generateId('FU'),
+                member: displayMember,
+                memberId: targetMemberId,
+                jamaatId: j.id,
+                due: isCompleted ? endDate : (j.date || now.split('T')[0]),
+                reason: fuReason,
+                progress: 'P',
+                bldg: p?.bldg || '',
+                wing: p?.wing || '',
+                floor: p?.floor || '',
+                flat: p?.flat || '',
+                note: fuNote,
+                createdAt: now,
+                updatedAt: now
+            });
+            saveFollowUps();
+            renderJamaatMembers();
+            renderFollowUps();
+            if (typeof renderColonyIndex === 'function') renderColonyIndex();
+            showToast(isCompleted ? `Logged 5 Aamaal follow-up` : `Logged ${status} follow-up (pending completion)`, "success");
+        }
+
+        function toggleJMember(mid) {
+            const j = jamaats.find(x => x.id === activeJamaatId);
+            if (!j || j.completed) return;
+            const m = j.members.find(x => x.id === mid);
+            if (m) {
+                m.done = !m.done;
+                saveJamaats();
+                renderJamaatMembers();
+            }
+        }
+
+        function completeJamaat() {
+            const j = jamaats.find(x => x.id === activeJamaatId);
+            if (!j) return;
+
+            const completedCount = j.members.filter(m => m.done).length;
+            if (completedCount === 0) {
+                showToast("Tick at least one member with ✓ to complete!", "error");
+                return;
+            }
+
+            showConfirm("Finalize Jamaat", `Complete this Jamaat? This will update stats & rankings for ${completedCount} members.`, () => {
+                const ranks = { 'None': 0, 'Sheroza': 1, 'Ashra': 2, 'Chilla': 3, '4 Maah': 4, '5 Maah': 5, '2 Maah': 4 };
+                const clean = normalizeJamaatWaqt(j.type);
+                const masturaatMode = isMasturaatJamaat(j);
+                j.completionSnapshot = [];
+
+                j.members.forEach(m => {
+                    if (m.done) {
+                        const p = db.find(x => x.id === m.id);
+                        if (p) {
+                            j.completionSnapshot.push({
+                                id: p.id,
+                                prevWaqt: p.waqt,
+                                prevCount: p.count,
+                                prevMasturaatCounts: p.masturaatCounts ? { ...p.masturaatCounts } : null
+                            });
+
+                            if (masturaatMode) {
+                                const counts = getMasturaatCounts(p);
+                                if (clean === 'Sheroza') counts.sheroza += 1;
+                                if (clean === 'Ashra') counts.ashra += 1;
+                                if (clean === 'Chilla') counts.chilla += 1;
+                                if (clean === '2 Maah') counts.twoMaah += 1;
+                                p.masturaatCounts = counts;
+                            }
+
+                            p.count = (parseInt(p.count) || 0) + 1;
+                            if ((ranks[clean] || 0) > (ranks[p.waqt] || 0)) {
+                                p.waqt = clean;
+                                p.count = 1; // reset counter for new higher milestone
+                            }
+                        }
+                    }
+                });
+
+                const endDate = getJamaatEndDate(j);
+                j.completed = true;
+                j.completedAt = endDate;
+                let fuUpdated = false;
+                followups.forEach(f => {
+                    const isSameJamaat = f.jamaatId === j.id ||
+                        (String(f.note || '').includes(`Assigned to ${j.type}`) && j.members.some(m => (m.masturaatId || m.id) === f.memberId));
+                    if (isSameJamaat) {
+                        f.reason = '5 Aamaal';
+                        f.due = endDate;
+                        f.note = `Completed ${j.type} (${j.date || 'N/A'} → ${endDate}) — Judna / 5 Aamaal`;
+                        f.updatedAt = new Date().toISOString();
+                        fuUpdated = true;
+                    }
+                });
+                if (fuUpdated) saveFollowUps();
+                saveJamaats();
+                saveDB();
+                updateStats();
+                renderJamaats();
+                closeJamaatDetail();
+                showToast("Jamaat completed and member stats upgraded!", "success");
+            });
+        }
+
+        // --- DASHBOARD & ANALYTICS ---
+        function updateStats() {
+            const set = (id, v) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = v;
+            };
+
+            const cnt = (t, w) => db.filter(r => r.type === t && r.waqt === w).length;
+            const cntCat = (c) => db.filter(r => r.talbaaCat === c).length;
+
+            set('m_5m', cnt('Mard', '5 Maah'));
+            set('m_4m', cnt('Mard', '4 Maah'));
+            set('m_ch', cnt('Mard', 'Chilla'));
+            set('m_as', cnt('Mard', 'Ashra'));
+            set('m_sh', cnt('Mard', 'Sheroza'));
+            set('m_none', cnt('Mard', 'None'));
+            set('m_total', db.filter(r => r.type === 'Mard').length);
+
+            set('t_kids', cntCat('Kid'));
+            set('t_youth', cntCat('Youth'));
+            set('t_ch', cnt('Talbaa', 'Chilla'));
+            set('t_as', cnt('Talbaa', 'Ashra'));
+            set('t_sh', cnt('Talbaa', 'Sheroza'));
+            set('t_total', db.filter(r => r.type === 'Talbaa').length);
+
+            set('ms_2m', cnt('Masturaat', '2 Maah'));
+            set('ms_ch', cnt('Masturaat', 'Chilla'));
+            set('ms_as', cnt('Masturaat', 'Ashra'));
+            set('ms_sh', cnt('Masturaat', 'Sheroza'));
+            set('ms_total', db.filter(r => r.type === 'Masturaat').length);
+
+            renderChart();
+        }
+
+        function renderChart() {
+            const filterType = document.getElementById('chartEffortType')?.value || 'All';
+            const con = document.getElementById('chartContainer');
+            const summaryEl = document.getElementById('chartSummary');
+            if (!con) return;
+            con.innerHTML = '';
+
+            const now = new Date();
+            let maxVal = 0;
+            let totalJamaats = 0;
+            let totalMembers = 0;
+            const data = [];
+
+            const matchesFilter = (j) => {
+                if (!j || !j.completed) return false;
+                const isMasturaat = String(j.type || '').includes('(F)') || String(j.type || '').includes('Masturaat');
+                if (filterType === 'Masturaat') return isMasturaat;
+                if (filterType === 'Mard') return !isMasturaat;
+                return true;
+            };
+
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                let jCount = 0;
+                let mCount = 0;
+
+                jamaats.forEach(j => {
+                    if (!matchesFilter(j)) return;
+                    const rawDate = j.date || j.completedAt || j.createdAt || j.createdTimestamp;
+                    if (!rawDate) return;
+                    const jDate = new Date(rawDate);
+                    if (Number.isNaN(jDate.getTime())) return;
+                    if (jDate.getMonth() === d.getMonth() && jDate.getFullYear() === d.getFullYear()) {
+                        jCount += 1;
+                        const went = Array.isArray(j.members)
+                            ? j.members.filter(m => m.done).length
+                            : 0;
+                        mCount += went;
+                    }
+                });
+
+                totalJamaats += jCount;
+                totalMembers += mCount;
+                if (jCount > maxVal) maxVal = jCount;
+                if (mCount > maxVal) maxVal = mCount;
+                data.push({
+                    l: d.toLocaleString('default', { month: 'short' }),
+                    j: jCount,
+                    m: mCount
+                });
+            }
+
+            if (summaryEl) {
+                summaryEl.textContent = `${totalJamaats} Jamaat${totalJamaats === 1 ? '' : 's'} • ${totalMembers} Member${totalMembers === 1 ? '' : 's'}`;
+            }
+
+            data.forEach(d => {
+                const jH = maxVal > 0 && d.j > 0 ? Math.max((d.j / maxVal) * 100, 8) : 4;
+                const mH = maxVal > 0 && d.m > 0 ? Math.max((d.m / maxVal) * 100, 8) : 4;
+                con.innerHTML += `
+                    <div class="chart-bar-wrap" title="${escapeHTML(d.l)}: ${d.j} Jamaats, ${d.m} Members">
+                        <div class="chart-pair">
+                            <div class="chart-col">
+                                <div class="chart-val">${d.j}</div>
+                                <div class="chart-bar jamaats" style="height:${jH}%"></div>
+                            </div>
+                            <div class="chart-col">
+                                <div class="chart-val members">${d.m}</div>
+                                <div class="chart-bar members" style="height:${mH}%"></div>
+                            </div>
+                        </div>
+                        <div class="chart-label">${escapeHTML(d.l)}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function drillDown(field, val, type) {
+            const res = db.filter(r => r[field] === val && (!type || r.type === type)).sort(smartSort);
+            document.getElementById('listTitle').innerText = `${val} (${res.length})`;
+
+            let html = "";
+            res.forEach(r => {
+                html += `
+                    <div class="list-card" onclick="viewProfile('${r.id}')">
+                        <strong>${escapeHTML(r.name)}</strong>
+                        <p>${escapeHTML(r.bldg)} ${r.wing ? escapeHTML(r.wing) : ''} • Floor ${escapeHTML(r.floor || 0)}, Flat ${escapeHTML(r.flat)} • Contact: ${escapeHTML(r.contact || 'N/A')}</p>
+                    </div>
+                `;
+            });
+
+            document.getElementById('listContent').innerHTML = html || "<p style='text-align:center; color:#888;'>No records found.</p>";
+            navToPage('drillDownList');
+        }
+
+        // --- FOLLOW UP TRACKER ---
+        let fuFlatContext = null;
+
+        function setFollowUpView(mode) {
+            const view = mode === 'queue' ? 'queue' : 'index';
+            const idxView = document.getElementById('fuIndexView');
+            const qView = document.getElementById('fuQueueView');
+            const idxBtn = document.getElementById('fuModeIndexBtn');
+            const qBtn = document.getElementById('fuModeQueueBtn');
+            if (idxView) idxView.classList.toggle('hidden', view !== 'index');
+            if (qView) qView.classList.toggle('hidden', view !== 'queue');
+            if (idxBtn) idxBtn.classList.toggle('active', view === 'index');
+            if (qBtn) qBtn.classList.toggle('active', view === 'queue');
+            try { localStorage.setItem('COLONY_FU_VIEW', view); } catch {}
+            if (view === 'index') renderColonyIndex();
+            else renderFollowUps();
+        }
+
+        function findExistingFollowUpForPerson(memberId, memberName) {
+            const idNorm = String(memberId || '').trim().toLowerCase();
+            const nameNorm = String(memberName || '').trim().replace(/\s+/g, ' ').toLowerCase();
+            return followups.map(normalizeFollowUpRecord).find(f => {
+                if (f.reason === 'Visit') return false;
+                if (idNorm && f.memberId && String(f.memberId).trim().toLowerCase() === idNorm) return true;
+                if (nameNorm && String(f.member || '').trim().replace(/\s+/g, ' ').toLowerCase() === nameNorm) return true;
+                return false;
+            }) || null;
+        }
+
+        function normalizeFollowUpRecord(item) {
+            if (!item) return { reason: 'Judna', progress: 'P' };
+            let progress = item.progress;
+            if (!['P', 'I', 'D'].includes(progress)) {
+                const st = String(item.status || '');
+                progress = st === 'Done' ? 'D' : st === 'In Progress' ? 'I' : 'P';
+            }
+            let reason = item.reason;
+            if (!reason) {
+                const st = String(item.status || '');
+                reason = ['Pending', 'In Progress', 'Done', ''].includes(st) ? 'Judna' : st;
+            }
+            return { ...item, reason, progress };
+        }
+
+        function saveFollowUps() {
+            safeSetItem('COLONY_FOLLOWUPS_V1', followups);
+        }
+
+        function setFollowUpFilter(progress) {
+            const sel = document.getElementById('fuFilterStatus');
+            if (sel) sel.value = progress;
+            syncFollowUpPills();
+            renderFollowUps();
+        }
+
+        function syncFollowUpPills() {
+            const current = document.getElementById('fuFilterStatus')?.value || 'All';
+            document.querySelectorAll('#fuPills .fu-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.progress === current);
+            });
+        }
+
+        function setFollowUpProgress(id, progress) {
+            const item = followups.find(f => f.id === id);
+            if (!item || !['P', 'I', 'D'].includes(progress)) return;
+            const norm = normalizeFollowUpRecord(item);
+            item.reason = norm.reason;
+            item.progress = progress;
+            item.updatedAt = new Date().toISOString();
+            saveFollowUps();
+            renderFollowUps();
+            if (typeof renderColonyIndex === 'function') renderColonyIndex();
+        }
+
+        function deleteFollowUp(id) {
+            showConfirm("Delete Follow Up", "Remove this follow-up entry?", () => {
+                followups.splice(0, followups.length, ...followups.filter(f => f.id !== id));
+                saveFollowUps();
+                renderFollowUps();
+                if (typeof renderColonyIndex === 'function') renderColonyIndex();
+                showToast("Follow-up removed", "info");
+            });
+        }
+
+        function renderFollowUps() {
+            const list = document.getElementById('followupList');
+            if (!list) return;
+            const filterProgress = document.getElementById('fuFilterStatus')?.value || 'All';
+            const filterReason = document.getElementById('fuFilterReason')?.value || 'All';
+            const search = (document.getElementById('fuSearch')?.value || '').trim().toLowerCase();
+
+            const filtered = followups.map(normalizeFollowUpRecord).filter(item => {
+                const progOk = filterProgress === 'All' || item.progress === filterProgress;
+                const reasonOk = filterReason === 'All' ||
+                    (filterReason === 'Jamaat' ? item.reason.startsWith('Jamaat') : item.reason === filterReason);
+                const addrText = [item.bldg, item.wing, item.floor, item.flat].filter(Boolean).join(' ').toLowerCase();
+                const textOk = !search ||
+                    (item.member || '').toLowerCase().includes(search) ||
+                    (item.reason || '').toLowerCase().includes(search) ||
+                    addrText.includes(search) ||
+                    (item.note || '').toLowerCase().includes(search);
+                return progOk && reasonOk && textOk;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<p style="color:#666; text-align:center; font-size:13px;">No follow-up items found.</p>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(item => {
+                const r = item.reason;
+                const badgeClass = r === 'Emergency'
+                    ? 'emergency'
+                    : r.startsWith('Jamaat')
+                        ? 'jamaat'
+                        : 'pending';
+                const addr = [item.bldg, item.wing ? `Wing ${item.wing}` : '', item.floor ? `Fl ${item.floor}` : '', item.flat ? `#${item.flat}` : ''].filter(Boolean).join(' • ');
+                return `
+                    <div class="list-card followup-card ${badgeClass === 'emergency' ? 'is-emergency' : ''}">
+                        <div class="followup-card-head">
+                            <div>
+                                <strong>${escapeHTML(item.member)}</strong>
+                                <div class="followup-meta">
+                                    <span class="followup-badge ${badgeClass}">${escapeHTML(r)}</span>
+                                    ${item.due ? `<span>${escapeHTML(item.due)}</span>` : ''}
+                                    ${addr ? `<span>${escapeHTML(addr)}</span>` : ''}
+                                    ${item.metWith ? `<span>Met: ${escapeHTML(item.metWith)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="followup-actions">
+                                <div class="pid-group" role="group" aria-label="Progress">
+                                    <button type="button" class="pid-btn ${item.progress === 'P' ? 'active p' : ''}" title="Pending" onclick="setFollowUpProgress('${item.id}','P')">P</button>
+                                    <button type="button" class="pid-btn ${item.progress === 'I' ? 'active i' : ''}" title="In Progress" onclick="setFollowUpProgress('${item.id}','I')">I</button>
+                                    <button type="button" class="pid-btn ${item.progress === 'D' ? 'active d' : ''}" title="Done" onclick="setFollowUpProgress('${item.id}','D')">D</button>
+                                </div>
+                                <button type="button" class="btn-danger btn-icon" aria-label="Delete follow-up" title="Delete follow-up" onclick="deleteFollowUp('${item.id}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-trash"></use></svg></button>
+                            </div>
+                        </div>
+                        ${item.note ? `<p class="followup-note compact">${escapeHTML(item.note)}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- ADMIN & CONFIGURATION ---
+        function renderBuildingList() {
+            const list = document.getElementById('bldgList');
+            list.innerHTML = '';
+            if (!config.buildings || config.buildings.length === 0) {
+                list.innerHTML = '<p style="color:#666; text-align:center; font-size:13px; padding-top:12px;">No buildings configured yet.</p>';
+                return;
+            }
+            config.buildings.forEach((b, idx) => {
+                const wingsHtml = (b.wings || []).map(w => `<span class="wing-chip">${escapeHTML(w)}</span>`).join('');
+                list.innerHTML += `
+                    <div class="bldg-item">
+                        <div class="bldg-info">
+                            <strong>${escapeHTML(b.name)}</strong>
+                            <div class="wing-chips">${wingsHtml || '<span class="wing-chip muted">Main</span>'}</div>
+                        </div>
+                        <div class="bldg-actions">
+                            <button type="button" class="btn-sec btn-icon" aria-label="Edit ${escapeHTML(b.name)}" title="Edit building" onclick="editBuilding(${idx})"><svg class="btn-svg" aria-hidden="true"><use href="#svg-edit"></use></svg></button>
+                            <button type="button" class="btn-text-danger btn-icon" aria-label="Delete ${escapeHTML(b.name)}" title="Delete building" onclick="deleteBuilding(${idx})"><svg class="btn-svg" aria-hidden="true"><use href="#svg-trash"></use></svg></button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function editBuilding(idx) {
+            const b = config.buildings[idx];
+            if (!b) return;
+            document.getElementById('editBldgIndex').value = String(idx);
+            document.getElementById('newBldg').value = b.name;
+            document.getElementById('newWings').value = (b.wings || []).join(', ');
+            document.getElementById('bldgFormLabel').innerText = `Edit Building: ${b.name}`;
+            document.getElementById('saveBldgBtn').innerText = 'UPDATE BUILDING';
+            document.getElementById('cancelBldgEditBtn').classList.remove('hidden');
+            document.getElementById('newBldg').focus();
+        }
+
+        function cancelBuildingEdit() {
+            document.getElementById('editBldgIndex').value = '';
+            document.getElementById('newBldg').value = '';
+            document.getElementById('newWings').value = '';
+            document.getElementById('bldgFormLabel').innerText = 'Manage Buildings & Wings';
+            document.getElementById('saveBldgBtn').innerText = 'ADD BUILDING';
+            document.getElementById('cancelBldgEditBtn').classList.add('hidden');
+        }
+
+        function addBuilding() {
+            const editIdxRaw = document.getElementById('editBldgIndex')?.value ?? '';
+            const isEditing = editIdxRaw !== '';
+            const editIdx = isEditing ? parseInt(editIdxRaw, 10) : -1;
+            const name = document.getElementById('newBldg').value.trim().replace(/\s+/g, ' ');
+            const wings = document.getElementById('newWings').value.split(',').map(w => w.trim()).filter(w => w);
+
+            if (!name) {
+                showToast("Enter a building name", "error");
+                return;
+            }
+
+            const duplicate = config.buildings.find((b, i) =>
+                i !== editIdx && b.name.toLowerCase() === name.toLowerCase()
+            );
+            if (duplicate) {
+                showToast("Building already exists!", "error");
+                return;
+            }
+
+            const nextWings = wings.length ? wings : ['Main'];
+
+            if (isEditing && config.buildings[editIdx]) {
+                const oldName = config.buildings[editIdx].name;
+                config.buildings[editIdx] = { name, wings: nextWings };
+                if (oldName.toLowerCase() !== name.toLowerCase() || oldName !== name) {
+                    const oldNorm = normalizeHouseValue(oldName);
+                    let updatedMembers = 0;
+                    db.forEach(r => {
+                        if (normalizeHouseValue(r.bldg) === oldNorm) {
+                            r.bldg = name;
+                            updatedMembers++;
+                        }
+                    });
+                    if (updatedMembers > 0 || oldName !== name) {
+                        reconcileHouseHeads(db);
+                        saveDB();
+                    }
+                }
+                saveConfig();
+                if (typeof window.refreshQuickSearchLists === 'function') window.refreshQuickSearchLists();
+                updateStats();
+                if (typeof handleAdvSearch === 'function') handleAdvSearch();
+                cancelBuildingEdit();
+                showToast(`Building ${name} updated!`, "success");
+                return;
+            }
+
+            config.buildings.push({ name, wings: nextWings });
+            saveConfig();
+            if (typeof window.refreshQuickSearchLists === 'function') window.refreshQuickSearchLists();
+            document.getElementById('newBldg').value = '';
+            document.getElementById('newWings').value = '';
+            showToast(`Building ${name} added!`, "success");
+        }
+
+        function deleteBuilding(idx) {
+            showConfirm("Delete Building", "Are you sure? Existing members registered under this building won't be deleted.", () => {
+                const editIdxRaw = document.getElementById('editBldgIndex')?.value ?? '';
+                if (editIdxRaw !== '' && parseInt(editIdxRaw, 10) === idx) {
+                    cancelBuildingEdit();
+                }
+                config.buildings.splice(idx, 1);
+                saveConfig();
+                if (typeof window.refreshQuickSearchLists === 'function') window.refreshQuickSearchLists();
+                showToast("Building removed", "info");
+            });
+        }
+
+        function loadDropdowns() {
+            const buildings = config.buildings.map(b => b.name);
+            document.getElementById('bldgOptions').innerHTML = buildings.map(v => `<option value="${v}"></option>`).join('');
+            document.getElementById('familyBldgOptions').innerHTML = buildings.map(v => `<option value="${v}"></option>`).join('');
+            syncWings();
+            syncFWings();
+        }
+
+        function syncWings() {
+            const term = document.getElementById('bldgSelect').value.trim().toLowerCase();
+            const matches = config.buildings.filter(x => x.name.toLowerCase().includes(term));
+            const wings = [...new Set(matches.flatMap(x => x.wings || []))];
+            document.getElementById('wingOptions').innerHTML = wings.map(w => `<option value="${w}"></option>`).join('');
+        }
+
+        function syncFWings() {
+            const term = document.getElementById('fBldgSelect').value.trim().toLowerCase();
+            const matches = config.buildings.filter(x => x.name.toLowerCase().includes(term));
+            const wings = [...new Set(matches.flatMap(x => x.wings || []))];
+            document.getElementById('familyWingOptions').innerHTML = wings.map(w => `<option value="${w}"></option>`).join('');
+        }
+
+        // --- BACKUP, RESTORE & CSV EXPORT ---
+        function updateBackupDisplay() {
+            const l = localStorage.getItem('COLONY_LAST_BACKUP');
+            if (l) document.getElementById('lastBackupDisplay').innerText = "Backup: " + l;
+        }
+
+        function exportData() {
+            const snapshot = {
+                version: "V15",
+                exportDate: new Date().toISOString(),
+                db,
+                config,
+                jamaats,
+                followups
+            };
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" }));
+            a.download = `Jamaat_System_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            safeSetItem('COLONY_LAST_BACKUP', new Date().toLocaleDateString());
+            updateBackupDisplay();
+            showToast("Database snapshot downloaded", "success");
+        }
+
+        function exportCSV() {
+            let csv = "ID,Name,Type,Category,Waqt,Times,Building,Wing,Floor,Flat,Contact,Masjid_Connected,Standard,Age,Link_ID,Is_Head,Notes\n";
+            const csvField = (value) => {
+                let text = String(value ?? '');
+                if (/^[=+\-@]/.test(text)) text = "'" + text;
+                return `"${text.replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
+            };
+            db.forEach(r => {
+                const fields = [
+                    r.id, r.name, r.type, r.talbaaCat, r.waqt, r.count || 1,
+                    r.bldg, r.wing, r.floor, r.flat, r.contact, r.talbaaConn,
+                    r.talbaaStd, r.talbaaAge, r.linkId,
+                    r.type === 'Mard' ? (r.isHouseHead === true ? 'Yes' : 'No') : '',
+                    r.notes
+                ];
+                csv += fields.map(csvField).join(',') + '\n';
+            });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+            a.download = `Jamaat_Colony_Data_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            showToast("CSV export ready", "success");
+        }
+
+        function importData(e) {
+            const r = new FileReader();
+            r.onload = (ev) => {
+                try {
+                    const d = JSON.parse(ev.target.result);
+                    if (d.db && Array.isArray(d.db)) {
+                        db = d.db;
+                        config = d.config || config;
+                        jamaats = d.jamaats || [];
+                        followups = Array.isArray(d.followups) ? d.followups : [];
+                        saveDB();
+                        saveConfig();
+                        saveJamaats();
+                        saveFollowUps();
+                        showToast("Data restored successfully!", "success");
+                        setTimeout(() => location.reload(), 800);
+                    } else {
+                        showToast("Invalid backup JSON format", "error");
+                    }
+                } catch (err) {
+                    showToast("Failed to parse JSON file", "error");
+                }
+            };
+            if (e.target.files && e.target.files[0]) {
+                r.readAsText(e.target.files[0]);
+            }
+        }
+
+        let rC = 0, rI = null;
+        function handleWipeData() {
+            const b = document.getElementById('resetBtn');
+            if (!b.dataset.stage || b.dataset.stage === "0") {
+                showConfirm("Reset System", "WIPE ALL DATA? This will permanently delete all colony records, buildings, and Tashqeel history.", () => {
+                    b.dataset.stage = "1";
+                    b.disabled = true;
+                    rC = 5;
+                    rI = setInterval(() => {
+                        rC--;
+                        b.innerText = `WAIT ${rC}s TO CONFIRM...`;
+                        if (rC <= 0) {
+                            clearInterval(rI);
+                            b.disabled = false;
+                            b.style.color = "var(--danger)";
+                            b.innerText = "CONFIRM COMPLETE WIPE";
+                        }
+                    }, 1000);
+                });
+            } else if (b.dataset.stage === "1") {
+                localStorage.removeItem('COLONY_DATA_V6');
+                localStorage.removeItem('COLONY_CONFIG_V6');
+                localStorage.removeItem('COLONY_JAMAATS_V6');
+                localStorage.removeItem('COLONY_LAST_BACKUP');
+                showToast("System wiped. Reloading...", "info");
+                setTimeout(() => location.reload(), 600);
+            }
+        }
+
+        // --- 4-LEVEL COLONY INDEX (BUILDING -> WING -> FLOOR -> FLAT) ---
+        let bldgIndexState = { level: 'buildings', bldg: '', wing: '', floor: '' };
+        let activeFlatMetTarget = null;
+
+        function deriveFloorFromFlat(floorVal, flatVal) {
+            const rawFloor = String(floorVal || '').trim();
+            if (rawFloor) {
+                if (/^(g|0|ground)$/i.test(rawFloor)) return 'Ground';
+                if (/^\d+$/.test(rawFloor)) return `Floor ${parseInt(rawFloor, 10)}`;
+                return rawFloor;
+            }
+            const rawFlat = String(flatVal || '').trim();
+            if (!rawFlat) return 'Other';
+            if (/^g/i.test(rawFlat)) return 'Ground';
+            if (/^\d{3,}$/.test(rawFlat)) {
+                const f = parseInt(rawFlat.slice(0, -2), 10);
+                return f === 0 ? 'Ground' : `Floor ${f}`;
+            }
+            if (/^\d{1,2}$/.test(rawFlat)) return 'Ground';
+            return 'Other';
+        }
+
+        function getCombinedIndexRecords() {
+            const list = [];
+            db.forEach(r => {
+                if (r?.bldg) list.push({ bldg: r.bldg, wing: r.wing || '', floor: r.floor || '', flat: r.flat || '' });
+            });
+            followups.forEach(f => {
+                if (f?.bldg) list.push({ bldg: f.bldg, wing: f.wing || '', floor: f.floor || '', flat: f.flat || '' });
+            });
+            return list;
+        }
+
+        function countFollowUpAlerts(bldg, wing, floor, flat) {
+            const b = normalizeHouseValue(bldg);
+            const w = wing === undefined ? null : normalizeHouseValue(wing === 'Unassigned / Main' ? '' : wing);
+            const fl = floor === undefined ? null : floor;
+            const ft = flat === undefined ? null : normalizeHouseValue(flat);
+            let emergency = 0;
+            let open = 0;
+            followups.map(normalizeFollowUpRecord).forEach(f => {
+                if (normalizeHouseValue(f.bldg) !== b) return;
+                if (w !== null && normalizeHouseValue(f.wing) !== w) return;
+                if (fl !== null && deriveFloorFromFlat(f.floor, f.flat) !== fl) return;
+                if (ft !== null && normalizeHouseValue(f.flat) !== ft) return;
+                if (f.reason === 'Emergency' && f.progress !== 'D') emergency += 1;
+                if (f.progress !== 'D') open += 1;
+            });
+            return { emergency, open };
+        }
+
+        function indexGoBack() {
+            if (bldgIndexState.level === 'wingDetail') bldgIndexState = { ...bldgIndexState, level: 'wings', wing: '' };
+            else if (bldgIndexState.level === 'wings') bldgIndexState = { level: 'buildings', bldg: '', wing: '', floor: '' };
+            renderColonyIndex();
+        }
+
+        function indexSelectBuilding(name) {
+            bldgIndexState = { level: 'wings', bldg: name, wing: '', floor: '' };
+            renderColonyIndex();
+        }
+
+        function indexSelectWing(wing) {
+            bldgIndexState = { ...bldgIndexState, level: 'wingDetail', wing, floor: '' };
+            renderColonyIndex();
+        }
+
+        function indexAddMemberToFlat(bldg, wing, floor, flat) {
+            navTo('entry', document.querySelector(".nav-item[onclick*='entry']"));
+            resetForm();
+            document.getElementById('bldgSelect').value = bldg || '';
+            syncWings();
+            document.getElementById('wingSelect').value = wing === 'Unassigned / Main' ? '' : (wing || '');
+            const numFloor = String(floor || '').match(/\d+/);
+            document.getElementById('floor').value = floor === 'Ground' ? '0' : (numFloor ? numFloor[0] : '');
+            document.getElementById('flat').value = flat || '';
+            updateDummyHeadButton();
+            showToast(`Pre-filled ${bldg} #${flat}`, 'info');
+        }
+
+        let activeFlatFollowUpTarget = null;
+
+        function indexFollowUpFlat(bldg, wing, floor, flat) {
+            const cleanWing = wing === 'Unassigned / Main' ? '' : (wing || '');
+            const numFloor = String(floor || '').match(/\d+/);
+            const cleanFloor = floor === 'Ground' ? '0' : (numFloor ? numFloor[0] : '');
+            activeFlatFollowUpTarget = { bldg, wing: cleanWing, floor: cleanFloor, flat };
+            document.getElementById('flatFollowUpAddr').textContent = [bldg, cleanWing ? `Wing ${cleanWing}` : '', floor, `Flat ${flat}`].filter(Boolean).join(' • ');
+            renderFlatFollowUpModalList();
+            document.getElementById('flatFollowUpModal').style.display = 'flex';
+        }
+
+        function openFlatAddFollowUpModal(bldg, wing, floor, flat) {
+            const cleanWing = wing === 'Unassigned / Main' ? '' : (wing || '');
+            const numFloor = String(floor || '').match(/\d+/);
+            const cleanFloor = floor === 'Ground' ? '0' : (numFloor ? numFloor[0] : '');
+            activeFlatFollowUpTarget = { bldg, wing: cleanWing, floor: cleanFloor, flat };
+            document.getElementById('flatAddFollowUpAddr').textContent = [bldg, cleanWing ? `Wing ${cleanWing}` : '', floor, `Flat ${flat}`].filter(Boolean).join(' • ');
+
+            const members = db.filter(r =>
+                normalizeHouseValue(r.bldg) === normalizeHouseValue(bldg) &&
+                normalizeHouseValue(r.wing) === normalizeHouseValue(cleanWing) &&
+                normalizeHouseValue(r.flat) === normalizeHouseValue(flat)
+            );
+            const memSel = document.getElementById('flatFuMember');
+            if (memSel) {
+                memSel.innerHTML = members.length
+                    ? members.map(m => `<option value="${escapeHTML(m.id)}" data-name="${escapeHTML(m.name)}">${escapeHTML(m.name)} (${escapeHTML(m.type)})</option>`).join('')
+                    : `<option value="" data-name="${escapeHTML(`${bldg} #${flat}`)}">${escapeHTML(`${bldg} #${flat}`)}</option>`;
+            }
+            document.getElementById('flatFuDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('flatFuReason').value = 'Judna';
+            document.getElementById('flatFuNote').value = '';
+            document.getElementById('flatAddFollowUpModal').style.display = 'flex';
+        }
+
+        function closeFlatAddFollowUpModal() {
+            const m = document.getElementById('flatAddFollowUpModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function renderFlatFollowUpModalList() {
+            if (!activeFlatFollowUpTarget) return;
+            const { bldg, wing, flat } = activeFlatFollowUpTarget;
+            const flatFollowups = followups.map(normalizeFollowUpRecord).filter(f =>
+                normalizeHouseValue(f.bldg) === normalizeHouseValue(bldg) &&
+                normalizeHouseValue(f.wing) === normalizeHouseValue(wing) &&
+                normalizeHouseValue(f.flat) === normalizeHouseValue(flat)
+            );
+            const box = document.getElementById('flatFollowUpList');
+            box.innerHTML = flatFollowups.length
+                ? flatFollowups.map(f => `
+                    <div class="jd-detail-item" style="cursor:pointer;" onclick="this.querySelector('.fu-item-reason').classList.toggle('hidden')">
+                        <strong>${escapeHTML(f.member || 'Flat Follow-Up')}</strong>
+                        <div><span>${escapeHTML(f.reason)}</span> • <span>${escapeHTML(f.progress)}</span>${f.due ? ` • ${escapeHTML(f.due)}` : ''}</div>
+                        <div class="fu-item-reason hidden" style="margin-top:6px; padding-top:6px; border-top:1px solid #333; color:#ddd;">
+                            <div><span>Note:</span> ${escapeHTML(f.note || 'No note recorded.')}</div>
+                        </div>
+                    </div>`).join('')
+                : '<p style="color:#777; font-size:13px;">No follow-ups or visits logged yet.</p>';
+        }
+
+        function closeFlatFollowUpModal() {
+            const m = document.getElementById('flatFollowUpModal');
+            if (m) m.style.display = 'none';
+            activeFlatFollowUpTarget = null;
+        }
+
+        function saveFlatFollowUpFromModal() {
+            if (!activeFlatFollowUpTarget) return;
+            const { bldg, wing, floor, flat } = activeFlatFollowUpTarget;
+            const memSel = document.getElementById('flatFuMember');
+            const selectedOpt = memSel?.options?.[memSel.selectedIndex];
+            const memberId = memSel?.value || '';
+            const member = selectedOpt?.dataset?.name || `${bldg} #${flat}`;
+            const reason = document.getElementById('flatFuReason')?.value || 'Judna';
+            const due = document.getElementById('flatFuDate')?.value || new Date().toISOString().split('T')[0];
+            const note = (document.getElementById('flatFuNote')?.value || '').trim();
+
+            const existingFu = findExistingFollowUpForPerson(memberId, member);
+            if (existingFu) {
+                showToast(`Follow-up already exists for ${member} (${existingFu.reason}). Delete it first before creating a new one.`, "error");
+                return;
+            }
+
+            const now = new Date().toISOString();
+            followups.unshift({
+                id: generateId('FU'),
+                member,
+                memberId,
+                due,
+                reason,
+                progress: 'P',
+                bldg,
+                wing,
+                floor,
+                flat,
+                note,
+                createdAt: now,
+                updatedAt: now
+            });
+            saveFollowUps();
+            document.getElementById('flatFuNote').value = '';
+            closeFlatAddFollowUpModal();
+            renderFollowUps();
+            renderColonyIndex();
+            showToast(`Follow-up added for ${member}`, "success");
+        }
+
+        function handleFlatMetSelectChange() {
+            const sel = document.getElementById('flatMetSelect');
+            const custom = document.getElementById('flatMetName');
+            if (!sel || !custom) return;
+            const isCustom = sel.value === '__custom__';
+            custom.classList.toggle('hidden', !isCustom);
+            if (isCustom) custom.focus();
+        }
+
+        function openFlatMetModal(bldg, wing, floor, flat) {
+            const cleanWing = wing === 'Unassigned / Main' ? '' : (wing || '');
+            const numFloor = String(floor || '').match(/\d+/);
+            const cleanFloor = floor === 'Ground' ? '0' : (numFloor ? numFloor[0] : '');
+            activeFlatMetTarget = { bldg, wing: cleanWing, floor: cleanFloor, flat };
+            document.getElementById('flatMetAddr').textContent = [bldg, cleanWing ? `Wing ${cleanWing}` : '', floor, `Flat ${flat}`].filter(Boolean).join(' • ');
+
+            const members = db.filter(r =>
+                normalizeHouseValue(r.bldg) === normalizeHouseValue(bldg) &&
+                normalizeHouseValue(r.wing) === normalizeHouseValue(cleanWing) &&
+                normalizeHouseValue(r.flat) === normalizeHouseValue(flat)
+            );
+            const sel = document.getElementById('flatMetSelect');
+            const custom = document.getElementById('flatMetName');
+            sel.innerHTML = members.map(m => `<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)} (${escapeHTML(m.type)})</option>`).join('') +
+                '<option value="__custom__">Other / Custom...</option>';
+            if (members.length === 0) {
+                sel.value = '__custom__';
+                custom.classList.remove('hidden');
+            } else {
+                sel.selectedIndex = 0;
+                custom.classList.add('hidden');
+            }
+            custom.value = '';
+            document.getElementById('flatMetDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('flatMetNote').value = '';
+            document.getElementById('flatMetModal').style.display = 'flex';
+        }
+
+        function closeFlatMetModal() {
+            const m = document.getElementById('flatMetModal');
+            if (m) m.style.display = 'none';
+            activeFlatMetTarget = null;
+        }
+
+        function saveFlatMet() {
+            if (!activeFlatMetTarget) return;
+            const selVal = document.getElementById('flatMetSelect')?.value || '';
+            const customVal = (document.getElementById('flatMetName')?.value || '').trim();
+            const metWith = selVal === '__custom__' ? customVal : selVal;
+            const due = document.getElementById('flatMetDate')?.value || new Date().toISOString().split('T')[0];
+            const note = (document.getElementById('flatMetNote')?.value || '').trim();
+            if (!metWith) {
+                showToast("Select or enter whom you met at this flat", "error");
+                return;
+            }
+            const { bldg, wing, floor, flat } = activeFlatMetTarget;
+            const now = new Date().toISOString();
+            followups.unshift({
+                id: generateId('FU'),
+                member: `${bldg} #${flat}`,
+                metWith,
+                due,
+                reason: 'Visit',
+                progress: 'D',
+                bldg,
+                wing,
+                floor,
+                flat,
+                note: note || `Visited flat #${flat} — met ${metWith}`,
+                createdAt: now,
+                updatedAt: now
+            });
+            saveFollowUps();
+            closeFlatMetModal();
+            renderFollowUps();
+            renderColonyIndex();
+            showToast(`Visit logged for Flat #${flat}`, "success");
+        }
+
+        function openFlatInspectModal(bldg, wing, floor, flat) {
+            const cleanWing = wing === 'Unassigned / Main' ? '' : (wing || '');
+            const members = db.filter(r =>
+                normalizeHouseValue(r.bldg) === normalizeHouseValue(bldg) &&
+                normalizeHouseValue(r.wing) === normalizeHouseValue(cleanWing) &&
+                normalizeHouseValue(r.flat) === normalizeHouseValue(flat)
+            );
+            document.getElementById('flatInspectTitle').textContent = `${bldg} ${cleanWing ? `Wing ${cleanWing} ` : ''}• Flat ${flat}`;
+            const body = document.getElementById('flatInspectBody');
+            let html = `<div class="inspect-section-title">Members (${members.length})</div>`;
+            html += members.length
+                ? members.map(m => `
+                    <div class="jd-detail-item" style="cursor:pointer;" onclick="closeFlatInspectModal(); viewProfile('${m.id}')">
+                        <strong>${escapeHTML(m.name)}</strong>
+                        <div><span>Type:</span> ${escapeHTML(m.type)} • <span>Waqt:</span> ${escapeHTML(m.waqt || '-')}</div>
+                    </div>`).join('')
+                : '<p style="color:#777; font-size:13px;">No members registered at this flat.</p>';
+            body.innerHTML = html;
+            document.getElementById('flatInspectModal').style.display = 'flex';
+        }
+
+        function closeFlatInspectModal() {
+            const m = document.getElementById('flatInspectModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function renderColonyIndex() {
+            const listEl = document.getElementById('colonyIndexList');
+            const bcEl = document.getElementById('indexBreadcrumbs');
+            const backBtn = document.getElementById('indexBackBtn');
+            if (!listEl || !bcEl || !backBtn) return;
+
+            backBtn.classList.toggle('hidden', bldgIndexState.level === 'buildings');
+            const crumbs = [`<button type="button" class="crumb-btn" onclick="bldgIndexState={level:'buildings',bldg:'',wing:'',floor:''};renderColonyIndex()">Buildings</button>`];
+            if (bldgIndexState.bldg) crumbs.push(`<button type="button" class="crumb-btn" onclick="indexSelectBuilding('${escapeHTML(bldgIndexState.bldg).replace(/'/g, "\\'")}')">${escapeHTML(bldgIndexState.bldg)}</button>`);
+            if (bldgIndexState.wing) crumbs.push(`<button type="button" class="crumb-btn" onclick="indexSelectWing('${escapeHTML(bldgIndexState.wing).replace(/'/g, "\\'")}')">${escapeHTML(bldgIndexState.wing)}</button>`);
+            if (bldgIndexState.floor) crumbs.push(`<span class="crumb-current">${escapeHTML(bldgIndexState.floor)}</span>`);
+            bcEl.innerHTML = crumbs.join(' <span class="crumb-sep">›</span> ');
+
+            const allRecs = getCombinedIndexRecords();
+
+            if (bldgIndexState.level === 'buildings') {
+                const map = new Map();
+                (config.buildings || []).forEach(b => map.set(normalizeHouseValue(b.name), b.name));
+                allRecs.forEach(r => {
+                    const k = normalizeHouseValue(r.bldg);
+                    if (k && !map.has(k)) map.set(k, r.bldg);
+                });
+                const bldgs = [...map.values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+                if (!bldgs.length) {
+                    listEl.innerHTML = '<p style="color:#666; text-align:center; font-size:13px;">No buildings found.</p>';
+                    return;
+                }
+                listEl.innerHTML = bldgs.map(name => {
+                    const norm = normalizeHouseValue(name);
+                    const recs = allRecs.filter(r => normalizeHouseValue(r.bldg) === norm);
+                    const flatCount = new Set(recs.map(r => `${normalizeHouseValue(r.wing)}|${normalizeHouseValue(r.flat)}`).filter(k => !k.endsWith('|'))).size;
+                    const alerts = countFollowUpAlerts(name);
+                    const badge = alerts.emergency ? `<span class="followup-badge emergency">${alerts.emergency} Emergency</span>` : alerts.open ? `<span class="followup-badge pending">${alerts.open} Open</span>` : '';
+                    return `
+                        <div class="index-row" onclick="indexSelectBuilding('${escapeHTML(name).replace(/'/g, "\\'")}')">
+                            <div>
+                                <strong>${escapeHTML(name)}</strong>
+                                <small>${flatCount} Flats • ${recs.length} Records</small>
+                            </div>
+                            <div class="index-row-right">${badge}<span class="index-chevron">›</span></div>
+                        </div>`;
+                }).join('');
+                return;
+            }
+
+            if (bldgIndexState.level === 'wings') {
+                const normB = normalizeHouseValue(bldgIndexState.bldg);
+                const cfgB = (config.buildings || []).find(b => normalizeHouseValue(b.name) === normB);
+                const wingSet = new Map();
+                (cfgB?.wings || []).forEach(w => wingSet.set(normalizeHouseValue(w), w));
+                allRecs.filter(r => normalizeHouseValue(r.bldg) === normB).forEach(r => {
+                    const label = r.wing ? r.wing : 'Unassigned / Main';
+                    const key = r.wing ? normalizeHouseValue(r.wing) : '__unassigned__';
+                    if (!wingSet.has(key)) wingSet.set(key, label);
+                });
+                const wings = [...wingSet.values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+                listEl.innerHTML = wings.map(w => {
+                    const wNorm = w === 'Unassigned / Main' ? '' : normalizeHouseValue(w);
+                    const recs = allRecs.filter(r => normalizeHouseValue(r.bldg) === normB && normalizeHouseValue(r.wing) === wNorm);
+                    const flatCount = new Set(recs.map(r => normalizeHouseValue(r.flat)).filter(Boolean)).size;
+                    const alerts = countFollowUpAlerts(bldgIndexState.bldg, w);
+                    const badge = alerts.emergency ? `<span class="followup-badge emergency">${alerts.emergency} Emergency</span>` : alerts.open ? `<span class="followup-badge pending">${alerts.open} Open</span>` : '';
+                    return `
+                        <div class="index-row" onclick="indexSelectWing('${escapeHTML(w).replace(/'/g, "\\'")}')">
+                            <div>
+                                <strong>${escapeHTML(w)}</strong>
+                                <small>${flatCount} Flats</small>
+                            </div>
+                            <div class="index-row-right">${badge}<span class="index-chevron">›</span></div>
+                        </div>`;
+                }).join('');
+                return;
+            }
+
+            if (bldgIndexState.level === 'wingDetail') {
+                const normB = normalizeHouseValue(bldgIndexState.bldg);
+                const wNorm = bldgIndexState.wing === 'Unassigned / Main' ? '' : normalizeHouseValue(bldgIndexState.wing);
+                const recs = allRecs.filter(r => normalizeHouseValue(r.bldg) === normB && normalizeHouseValue(r.wing) === wNorm && r.flat);
+                const floorMap = new Map();
+                recs.forEach(r => {
+                    const fl = deriveFloorFromFlat(r.floor, r.flat);
+                    if (!floorMap.has(fl)) floorMap.set(fl, new Map());
+                    const k = normalizeHouseValue(r.flat);
+                    if (!floorMap.get(fl).has(k)) floorMap.get(fl).set(k, r.flat);
+                });
+                const floors = [...floorMap.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+                if (!floors.length) {
+                    listEl.innerHTML = '<p style="color:#666; text-align:center; font-size:13px;">No floors/flats recorded in this wing yet.</p>';
+                    return;
+                }
+                const bArg = escapeHTML(bldgIndexState.bldg).replace(/'/g, "\\'");
+                const wArg = escapeHTML(bldgIndexState.wing).replace(/'/g, "\\'");
+                listEl.innerHTML = floors.map(fl => {
+                    const flArg = escapeHTML(fl).replace(/'/g, "\\'");
+                    const flats = [...floorMap.get(fl).values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+                    const flatsHtml = flats.map(ft => {
+                        const flatMems = db.filter(r => normalizeHouseValue(r.bldg) === normB && normalizeHouseValue(r.wing) === wNorm && normalizeHouseValue(r.flat) === normalizeHouseValue(ft));
+                        const memCount = flatMems.length;
+                        const head = flatMems.find(r => r.type === 'Mard' && r.isHouseHead === true);
+                        const alerts = countFollowUpAlerts(bldgIndexState.bldg, bldgIndexState.wing, fl, ft);
+                        const badge = alerts.emergency ? `<span class="followup-badge emergency">${alerts.emergency} Emergency</span>` : alerts.open ? `<span class="followup-badge pending">${alerts.open} Open</span>` : '';
+                        const ftArg = escapeHTML(ft).replace(/'/g, "\\'");
+                        return `
+                            <div class="index-flat-row">
+                                <div class="index-flat-info">
+                                    <strong>Flat ${escapeHTML(ft)} ${badge}</strong>
+                                    <small>${head ? `Head: ${escapeHTML(head.name)} • ` : ''}${memCount} Member${memCount === 1 ? '' : 's'}</small>
+                                </div>
+                                <div class="index-flat-actions">
+                                    <button type="button" class="btn-sec btn-icon" aria-label="Add member to Flat ${escapeHTML(ft)}" title="Add Member" onclick="indexAddMemberToFlat('${bArg}','${wArg}','${flArg}','${ftArg}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-user-plus"></use></svg></button>
+                                    <button type="button" class="btn-sec btn-icon" aria-label="Add follow-up for Flat ${escapeHTML(ft)}" title="Add Follow-Up" onclick="openFlatAddFollowUpModal('${bArg}','${wArg}','${flArg}','${ftArg}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-followup-plus"></use></svg></button>
+                                    <button type="button" class="btn-sec btn-icon" aria-label="View follow-ups for Flat ${escapeHTML(ft)}" title="View Follow-Ups" onclick="indexFollowUpFlat('${bArg}','${wArg}','${flArg}','${ftArg}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-note"></use></svg></button>
+                                    <button type="button" class="btn-sec btn-icon" aria-label="Inspect Flat ${escapeHTML(ft)}" title="Inspect Flat" onclick="openFlatInspectModal('${bArg}','${wArg}','${flArg}','${ftArg}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-eye"></use></svg></button>
+                                </div>
+                            </div>`;
+                    }).join('');
+                    return `
+                        <div class="floor-section">
+                            <div class="floor-section-header">
+                                <span>${escapeHTML(fl)}</span>
+                                <small>${flats.length} Flat${flats.length === 1 ? '' : 's'}</small>
+                            </div>
+                            <div class="floor-flats-list">${flatsHtml}</div>
+                        </div>`;
+                }).join('');
+            }
+        }
+
+        // --- STORAGE HELPERS ---
+        function val(id) { return (document.getElementById(id).value || '').toLowerCase().trim(); }
+        function saveDB() { reconcileHouseHeads(db); safeSetItem('COLONY_DATA_V6', db); }
+        function saveConfig() {
+            safeSetItem('COLONY_CONFIG_V6', config);
+            renderBuildingList();
+            loadDropdowns();
+            if (typeof renderColonyIndex === 'function') renderColonyIndex();
+        }
+        function saveJamaats() { safeSetItem('COLONY_JAMAATS_V6', jamaats); }
+
+        window.db = db;
+        window.config = config;
+        window.jamaats = jamaats;
+        window.followups = followups;
+        window.saveDB = saveDB;
+        window.saveConfig = saveConfig;
+        window.saveJamaats = saveJamaats;
+        window.saveFollowUps = saveFollowUps;
+        window.activeJamaatId = activeJamaatId;
+
+        window.addEventListener('storage', (event) => {
+            if (!event.key) return;
+            if (event.key === 'COLONY_DATA_V6') {
+                db = safeReadJSON('COLONY_DATA_V6', []);
+                reconcileHouseHeads(db);
+                window.db = db;
+                updateStats();
+                refreshHeadOfHouseOptions();
+                if (typeof handleAdvSearch === 'function') handleAdvSearch();
+                showToast('Member data synchronized from another tab', 'info');
+            }
+            if (event.key === 'COLONY_CONFIG_V6') {
+                config = safeReadJSON('COLONY_CONFIG_V6', config);
+                if (!config?.buildings) config = { buildings: [] };
+                window.config = config;
+                renderBuildingList();
+                loadDropdowns();
+            }
+            if (event.key === 'COLONY_JAMAATS_V6') {
+                jamaats = safeReadJSON('COLONY_JAMAATS_V6', []);
+                window.jamaats = jamaats;
+                renderJamaats();
+                if (activeJamaatId) renderJamaatMembers();
+            }
+            if (event.key === 'COLONY_FOLLOWUPS_V1') {
+                followups = safeReadJSON('COLONY_FOLLOWUPS_V1', []);
+                if (!Array.isArray(followups)) followups = [];
+                window.followups = followups;
+                renderFollowUps();
+            }
+        });
+    </script>
+    <script src="enhancements.js"></script>
+</body>
+
+</html>

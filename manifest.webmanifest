@@ -1,0 +1,18 @@
+{
+  "name": "Jamaat Colony Management",
+  "short_name": "Jamaat",
+  "description": "Offline colony member and Jamaat management system",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0095f6",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
