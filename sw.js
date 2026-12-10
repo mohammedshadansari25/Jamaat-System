@@ -1,4 +1,4 @@
-const CACHE = "jamaat-final-v33-1";
+const CACHE = "jamaat-final-v48-6";
 const ASSETS = [
   "./",
   "./index.html",

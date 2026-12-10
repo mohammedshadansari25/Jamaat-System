@@ -239,26 +239,13 @@
     });
   }
   function addStorageStatus() {
-    const adminCard = document.querySelector("#admin .card:nth-of-type(2)");
-    if (!adminCard || document.getElementById("storageStatus")) return;
-    const status = document.createElement("div");
-    status.id = "storageStatus";
-    status.className = "storage-status card";
-    status.style.marginTop = "12px";
-    status.style.padding = "12px";
-    status.innerHTML = `<span id="storageStatusText">Checking offline storage…</span>`;
-    adminCard.appendChild(status);
+    document.getElementById("storageStatus")?.remove();
   }
 
   function updateStorageStatus() {
     const text = document.getElementById("storageStatusText");
     if (!text) return;
-    let total = 0;
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      total += (localStorage.getItem(key) || "").length;
-    }
-    text.textContent = `Offline storage: ${(total / 1024).toFixed(1)} KB • ${navigator.onLine ? "Online" : "Offline mode"} • ${window.db?.length || 0} members`;
+    text.textContent = navigator.onLine ? "Online" : "Offline";
   }
 
   function improveSaveDates() {
