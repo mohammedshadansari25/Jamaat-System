@@ -767,6 +767,7 @@
     setupTypedAutocomplete("jdWing", () => window.db.map((r) => r.wing).filter(Boolean));
     setupTypedAutocomplete("jdFlat", () => window.db.map((r) => r.flat).filter(Boolean));
     setupTypedAutocomplete("fuMember", () => window.db.map((r) => r.name).filter(Boolean));
+    setupTypedAutocomplete("extraMahramSearch", () => window.db.filter((r) => r.type === "Mard").map((r) => r.name).filter(Boolean));
   }
 
   function replaceQuickSearchWithDropdowns() {

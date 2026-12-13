@@ -1034,7 +1034,6 @@
                     <div class="detail-row"><span>Category</span><span id="viewCat">-</span></div>
                     <div class="detail-row"><span>Standard / Grade</span><span id="viewStd">-</span></div>
                     <div class="detail-row"><span>Age</span><span id="viewAge">-</span></div>
-                    <div class="detail-row"><span>Masjid Connect</span><span id="viewConn">-</span></div>
                 </div>
                 <div class="detail-row" id="viewLinkRow">
                     <span>Head of House</span>
@@ -1109,7 +1108,8 @@
                     <label style="margin-top:10px;">Additional Mahrams (Optional)</label>
                     <div id="extraMahramsList" class="extra-mahrams-list"></div>
                     <div class="extra-mahram-add-row">
-                        <select id="extraMahramSelect"></select>
+                        <input type="search" id="extraMahramSearch" placeholder="Type Mahram name..." autocomplete="off">
+                        <input type="hidden" id="extraMahramId">
                         <select id="extraMahramRel">
                             <option value="Mother">Mother</option>
                             <option value="Wife">Wife</option>
@@ -1218,13 +1218,6 @@
                         <label>Age</label>
                         <input type="number" id="talbaaAge" placeholder="Age">
                     </div>
-                </div>
-                <div class="input-group">
-                    <label>Connected with Local Masjid?</label>
-                    <select id="talbaaConn">
-                        <option value="Yes">Yes (Regular in Masjid)</option>
-                        <option value="No">No (Needs follow-up)</option>
-                    </select>
                 </div>
             </div>
 
@@ -1506,6 +1499,10 @@
                 <span class="stat-val" id="t_sh">0</span>
                 <span class="stat-label">SHEROZA</span>
             </div>
+            <div class="stat-box" onclick="drillDown('waqt', 'None', 'Talbaa')">
+                <span class="stat-val" id="t_none" style="color:#aaa;">0</span>
+                <span class="stat-label">NONE</span>
+            </div>
             <div class="total-box stat-box total-talbaa" onclick="drillDown('type', 'Talbaa')">
                 <span class="stat-val" id="t_total">0</span>
                 <span class="stat-label">TOTAL TALBAA</span>
@@ -1531,6 +1528,10 @@
             <div class="stat-box" onclick="drillDown('waqt', 'Sheroza', 'Masturaat')">
                 <span class="stat-val" id="ms_sh">0</span>
                 <span class="stat-label">SHEROZA</span>
+            </div>
+            <div class="stat-box" onclick="drillDown('waqt', 'None', 'Masturaat')">
+                <span class="stat-val" id="ms_none" style="color:#aaa;">0</span>
+                <span class="stat-label">NONE</span>
             </div>
             <div class="total-box stat-box" onclick="drillDown('type', 'Masturaat')">
                 <span class="stat-val" id="ms_total">0</span>
@@ -1901,20 +1902,27 @@
         }
 
         function addExtraMahram() {
-            const mardId = document.getElementById('extraMahramSelect')?.value;
+            const mardId = (document.getElementById('extraMahramId')?.value || '').trim();
+            const searchVal = (document.getElementById('extraMahramSearch')?.value || '').trim().toLowerCase();
+            const resolvedMard = mardId
+                ? db.find(x => x.id === mardId && x.type === 'Mard')
+                : db.find(x => x.type === 'Mard' && x.name.toLowerCase() === searchVal);
+            const finalId = resolvedMard?.id || '';
             const relation = document.getElementById('extraMahramRel')?.value || 'Mother';
             const primaryId = (document.getElementById('linkId')?.value || '').trim();
-            if (!mardId) {
+            if (!finalId) {
                 showToast("Select a Mard to add as additional Mahram", "info");
                 return;
             }
-            if (mardId === primaryId) {
+            if (finalId === primaryId) {
                 showToast("Already selected as primary Mahram", "info");
                 return;
             }
-            const idx = formExtraMahrams.findIndex(m => m.mardId === mardId);
-            if (idx >= 0) formExtraMahrams[idx] = { mardId, relation };
-            else formExtraMahrams.push({ mardId, relation });
+            const idx = formExtraMahrams.findIndex(m => m.mardId === finalId);
+            if (idx >= 0) formExtraMahrams[idx] = { mardId: finalId, relation };
+            else formExtraMahrams.push({ mardId: finalId, relation });
+            if (document.getElementById('extraMahramSearch')) document.getElementById('extraMahramSearch').value = '';
+            if (document.getElementById('extraMahramId')) document.getElementById('extraMahramId').value = '';
             renderExtraMahrams();
         }
 
@@ -2003,7 +2011,7 @@
             const mahram = linkId ? db.find(x => x.id === linkId) : null;
             preview.textContent = mahram
                 ? `Saved as: ${rel} of ${mahram.name}`
-                : 'Select a Mahram (Adult Mard) below to format identity.';
+                : 'Select Mahram (Adult Mard) for identity.';
         }
 
         window.getTalbaaAllowedWaqts = getTalbaaAllowedWaqts;
@@ -2096,17 +2104,43 @@
             return (a.flat || "").localeCompare(b.flat || "", undefined, { numeric: true, sensitivity: 'base' });
         }
 
-        // --- NAVIGATION ---
+        // --- NAVIGATION & MOBILE BACK BUTTON ---
+        let currentPageId = 'entry';
+        try { history.replaceState({ page: 'entry' }, '', '#entry'); } catch {}
+
+        window.addEventListener('popstate', (event) => {
+            const openModals = ['confirmModal', 'profileModal', 'jdDetailsModal', 'flatMetModal', 'flatFollowUpModal', 'flatAddFollowUpModal', 'flatInspectModal'];
+            const openModal = openModals.find(id => {
+                const el = document.getElementById(id);
+                return el && el.style.display === 'flex';
+            });
+            if (openModal) {
+                document.getElementById(openModal).style.display = 'none';
+                try { history.pushState({ page: currentPageId }, '', '#' + currentPageId); } catch {}
+                return;
+            }
+            const targetPage = event.state?.page || 'entry';
+            navToPage(targetPage, true);
+            const navMap = { entry: 'entry', search: 'search', tashqeel: 'tashqeel', jamaatDetail: 'tashqeel', followup: 'followup', stats: 'stats', drillDownList: 'stats', admin: 'admin' };
+            const tab = navMap[targetPage] || 'entry';
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelector(`.nav-item[onclick*="'${tab}'"]`)?.classList.add('active');
+        });
+
         function navTo(page, el) {
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             if (el) el.classList.add('active');
             navToPage(page);
         }
 
-        function navToPage(page) {
+        function navToPage(page, fromPopState = false) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             const target = document.getElementById(page);
             if (target) target.classList.add('active');
+            if (!fromPopState && page !== currentPageId) {
+                try { history.pushState({ page }, '', '#' + page); } catch {}
+            }
+            currentPageId = page;
             if (page === 'stats') {
                 updateStats();
                 renderChart();
@@ -2144,6 +2178,12 @@
             if (nameInput) nameInput.required = type !== 'Masturaat';
             if (relGroup) relGroup.classList.toggle('hidden', type !== 'Masturaat');
             if (linkLabel) linkLabel.innerText = type === 'Masturaat' ? 'Mahram (Adult Mard) *' : 'Head of House';
+            const extraBox = document.getElementById('extraMahramsBox');
+            if (type === 'Masturaat' && relGroup && extraBox) {
+                relGroup.insertBefore(link, extraBox);
+            } else if (mardHead && mardHead.parentElement) {
+                mardHead.after(link);
+            }
             checkbox.disabled = type !== 'Mard';
 
             let opts = [];
@@ -2169,6 +2209,25 @@
             updateMasturaatPreview();
             if (type === 'Masturaat') renderExtraMahrams();
             updateDummyHeadButton();
+        }
+
+        function populateMasturaatMahramSelect() {
+            const sel = document.getElementById('masturaatMahramSelect');
+            if (!sel) return;
+            const currentId = (document.getElementById('linkId')?.value || '').trim();
+            const mards = db.filter(r => r.type === 'Mard').sort(smartSort);
+            sel.innerHTML = '<option value="">Select Mahram (Adult Mard)...</option>' +
+                mards.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.name)} (${escapeHTML(m.bldg || '')}${m.wing ? ' ' + escapeHTML(m.wing) : ''} #${escapeHTML(m.flat || '')})</option>`).join('');
+            if (currentId && mards.some(m => m.id === currentId)) sel.value = currentId;
+        }
+
+        function handleMasturaatMahramSelect() {
+            const sel = document.getElementById('masturaatMahramSelect');
+            if (!sel) return;
+            document.getElementById('linkId').value = sel.value;
+            fetchAddressFromLink();
+            updateMasturaatPreview();
+            renderExtraMahrams();
         }
 
         function handleMardHeadChange() {
@@ -2388,7 +2447,7 @@
                 talbaaCat: type === 'Talbaa' ? document.getElementById('slot2Select').value : '',
                 talbaaStd: type === 'Talbaa' ? document.getElementById('talbaaStd').value : '',
                 talbaaAge: type === 'Talbaa' ? document.getElementById('talbaaAge').value : '',
-                talbaaConn: type === 'Talbaa' ? document.getElementById('talbaaConn').value : '',
+                talbaaConn: '',
                 timestamp: existing?.timestamp || new Date().toISOString()
             };
 
@@ -2455,7 +2514,6 @@
                 }
                 document.getElementById('talbaaStd').value = r.talbaaStd || '1st';
                 document.getElementById('talbaaAge').value = r.talbaaAge || '';
-                document.getElementById('talbaaConn').value = r.talbaaConn || 'Yes';
             } else {
                 document.getElementById('slot2Select').value = r.waqt || 'None';
                 if (r.type === 'Mard') {
@@ -2529,7 +2587,6 @@
                 document.getElementById('viewCat').innerText = r.talbaaCat || '-';
                 document.getElementById('viewStd').innerText = r.talbaaStd || '-';
                 document.getElementById('viewAge').innerText = r.talbaaAge ? r.talbaaAge + ' yrs' : '-';
-                document.getElementById('viewConn').innerText = r.talbaaConn || '-';
                 if (r.talbaaCat === 'Kid') {
                     eff.classList.add('hidden');
                 } else {
@@ -2720,12 +2777,15 @@
             }
 
             container.innerHTML = res.map(r => `
-                <div class="list-card" onclick="viewProfile('${r.id}')">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                                               <strong>${escapeHTML(r.name)}</strong>
-                        <span style="font-size:10px; color:#aaa; font-weight:700; text-transform:uppercase;">${escapeHTML(r.type)}</span>
+                <div class="list-card search-res-card" onclick="viewProfile('${r.id}')">
+                    <div class="search-res-main">
+                        <strong>${escapeHTML(r.name)}</strong>
+                        <p style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(r.bldg)}${r.wing ? ' · ' + escapeHTML(r.wing) : ''} · ${escapeHTML(r.flat)} · <span style="color:var(--primary); font-weight:600;">${escapeHTML(r.waqt || '-')}</span></p>
                     </div>
-                    <p>${escapeHTML(r.bldg)} ${r.wing ? escapeHTML(r.wing) : ''} • Flat ${escapeHTML(r.flat)} • Waqt: <span style="color:var(--primary); font-weight:600;">${escapeHTML(r.waqt || '-')}</span></p>
+                    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                        <span style="font-size:10px; color:var(--muted); font-weight:700; text-transform:uppercase;">${escapeHTML(r.type)}</span>
+                        <button type="button" class="btn-sec btn-icon" aria-label="Add follow-up for ${escapeHTML(r.name)}" title="Add Follow-Up" onclick="event.stopPropagation(); openSearchFollowUpModal('${r.id}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-followup-plus"></use></svg></button>
+                    </div>
                 </div>
             `).join('');
         }
@@ -3317,12 +3377,14 @@
             set('t_ch', cnt('Talbaa', 'Chilla'));
             set('t_as', cnt('Talbaa', 'Ashra'));
             set('t_sh', cnt('Talbaa', 'Sheroza'));
+            set('t_none', cnt('Talbaa', 'None'));
             set('t_total', db.filter(r => r.type === 'Talbaa').length);
 
             set('ms_2m', cnt('Masturaat', '2 Maah'));
             set('ms_ch', cnt('Masturaat', 'Chilla'));
             set('ms_as', cnt('Masturaat', 'Ashra'));
             set('ms_sh', cnt('Masturaat', 'Sheroza'));
+            set('ms_none', cnt('Masturaat', 'None'));
             set('ms_total', db.filter(r => r.type === 'Masturaat').length);
 
             renderChart();
@@ -3406,11 +3468,31 @@
         }
 
         function drillDown(field, val, type) {
-            const res = db.filter(r => r[field] === val && (!type || r.type === type)).sort(smartSort);
+            const res = db.filter(r => r[field] === val && (!type || r.type === type)).sort((a, b) => {
+                const bc = (a.bldg || '').localeCompare(b.bldg || '', undefined, { numeric: true, sensitivity: 'base' });
+                if (bc !== 0) return bc;
+                const wc = (a.wing || '').localeCompare(b.wing || '', undefined, { numeric: true, sensitivity: 'base' });
+                if (wc !== 0) return wc;
+                return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
+            });
             document.getElementById('listTitle').innerText = `${val} (${res.length})`;
 
             let html = "";
-            res.forEach(r => {
+            let lastBldg = null;
+            let lastWing = null;
+            res.forEach((r, idx) => {
+                const curBldg = r.bldg || 'Unassigned';
+                const curWing = r.wing || '';
+                if (idx > 0 && (curBldg !== lastBldg || curWing !== lastWing)) {
+                    html += '<hr class="drilldown-wing-divider">';
+                }
+                if (curBldg !== lastBldg) {
+                    html += `<div class="drilldown-bldg-header">${escapeHTML(curBldg)}</div>`;
+                    lastBldg = curBldg;
+                    lastWing = curWing;
+                } else if (curWing !== lastWing) {
+                    lastWing = curWing;
+                }
                 html += `
                     <div class="list-card" onclick="viewProfile('${r.id}')">
                         <strong>${escapeHTML(r.name)}</strong>
@@ -3906,6 +3988,16 @@
             document.getElementById('flatFollowUpAddr').textContent = [bldg, cleanWing ? `Wing ${cleanWing}` : '', floor, `Flat ${flat}`].filter(Boolean).join(' • ');
             renderFlatFollowUpModalList();
             document.getElementById('flatFollowUpModal').style.display = 'flex';
+        }
+
+        function openSearchFollowUpModal(memberId) {
+            const r = db.find(x => x.id === memberId);
+            if (!r) return;
+            openFlatAddFollowUpModal(r.bldg || '', r.wing || '', r.floor || '', r.flat || '');
+            const memSel = document.getElementById('flatFuMember');
+            if (memSel && Array.from(memSel.options).some(o => o.value === r.id)) {
+                memSel.value = r.id;
+            }
         }
 
         function openFlatAddFollowUpModal(bldg, wing, floor, flat) {

@@ -442,7 +442,7 @@ textarea { border-radius: var(--radius); font-size: 16px; padding: 12px 14px; mi
 }
 .followup-badge.progress {
   background: rgba(0, 149, 246, 0.15);
-  color: var(--primary);
+  color: var(--muted);
 }
 .followup-badge.done {
   background: rgba(0, 242, 143, 0.15);
@@ -554,10 +554,19 @@ textarea { border-radius: var(--radius); font-size: 16px; padding: 12px 14px; mi
 
 /* Masturaat Relational Preview & Dual-Column Tashqeel */
 .field-hint {
-  margin-top: 6px;
+  margin: 10px 0 14px;
   font-size: 12px;
+  line-height: 1.45;
   color: var(--primary);
-  font-weight: 600;
+  font-weight: 500;
+}
+#masturaatRelationGroup #linkGroup {
+  margin-bottom: 14px;
+}
+.extra-mahrams-box {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
 }
 .masturaat-pair-header {
   display: grid;
@@ -611,9 +620,26 @@ textarea { border-radius: var(--radius); font-size: 16px; padding: 12px 14px; mi
   align-items: center;
   gap: 8px;
 }
+.extra-mahram-add-row input[type="search"] {
+  flex: 2 1 0;
+  min-width: 0;
+}
 .extra-mahram-add-row select {
   flex: 1 1 0;
   min-width: 0;
+}
+.drilldown-bldg-header {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+}
+.drilldown-wing-divider {
+  border: none;
+  border-top: 1px solid var(--border-light);
+  margin: 12px 0;
 }
 
 /* Follow Up Mode Switcher, Emergency & Pills */
@@ -673,7 +699,7 @@ textarea { border-radius: var(--radius); font-size: 16px; padding: 12px 14px; mi
   border-radius: 8px;
   background: rgba(0, 149, 246, 0.14);
   border: 1px solid rgba(0, 149, 246, 0.35);
-  color: var(--primary);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
   margin-bottom: 12px;
@@ -754,7 +780,7 @@ textarea { border-radius: var(--radius); font-size: 16px; padding: 12px 14px; mi
 .crumb-btn {
   background: transparent;
   border: none;
-  color: var(--primary);
+  color: var(--muted);
   padding: 2px 4px;
   font-size: 12px;
   font-weight: 700;
@@ -851,7 +877,7 @@ textarea { border-radius: var(--radius); font-size: 16px; padding: 12px 14px; mi
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: var(--primary);
+  color: var(--muted);
   margin-bottom: 8px;
 }
 .floor-section {
@@ -873,12 +899,27 @@ textarea { border-radius: var(--radius); font-size: 16px; padding: 12px 14px; mi
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: var(--primary);
+  color: var(--muted);
 }
 .floor-section-header small {
   color: var(--muted);
   font-weight: 600;
 }
+.search-res-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.search-res-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.search-res-main strong {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
 .floor-flats-list {
   display: flex;
   flex-direction: column;
@@ -993,19 +1034,24 @@ textarea { border-radius: var(--radius); font-size: 16px; padding: 12px 14px; mi
 @media (max-width: 420px) {
   .stat-grid,
   .stat-grid-3 {
-    gap: 8px;
-  }
-  .stat-grid-3 {
+    gap: 12px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .stat-grid-3 .total-box {
+  .stat-grid-3 .total-box:nth-child(odd) {
     grid-column: span 2;
   }
   .stat-grid-3 .total-talbaa {
-    grid-column: auto;
+    grid-column: span 2;
+    justify-self: stretch;
   }
   .stat-box {
     padding: 12px 8px;
+    border-radius: 16px;
+    min-height: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
   }
   .stat-val {
     font-size: 20px;
@@ -1065,7 +1111,7 @@ textarea { border-radius: var(--radius); font-size: 16px; padding: 12px 14px; mi
   border-radius: 999px;
   background: rgba(0, 149, 246, 0.14);
   border: 1px solid rgba(0, 149, 246, 0.35);
-  color: var(--primary);
+  color: var(--muted);
   font-size: 11px;
   font-weight: 700;
   flex-shrink: 0;
