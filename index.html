@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0095f6">
     <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="final.css">
     <title>Jamaat Colony Management - Final Offline Edition</title>
     <style>
@@ -958,6 +959,7 @@
             <div id="flatFollowUpList" style="overflow-y:auto; max-height:260px; margin-bottom:14px;"></div>
             <div class="confirm-actions">
                 <button type="button" class="btn-sec" onclick="closeFlatFollowUpModal()">CLOSE</button>
+                <button type="button" class="btn-primary" id="flatFuOpenQueueBtn">View in Queue</button>
             </div>
         </div>
     </div>
@@ -973,10 +975,13 @@
                 <select id="flatFuMember" style="margin-bottom:8px;"></select>
                 <div style="display:flex; gap:8px; margin-bottom:8px;">
                     <select id="flatFuReason" style="flex:1;">
-                        <option value="Judna">Judna</option>
-                        <option value="New">New</option>
-                        <option value="5 Aamaal">5 Aamaal</option>
+                        <option value="Waqt">Waqt</option>
+                        <option value="Baqi Afraad">Baqi Afraad</option>
+                        <option value="Locked">Locked</option>
                         <option value="Emergency">Emergency</option>
+                        <option value="Judna">Judna</option>
+                        <option value="Puraane">Puraane</option>
+                        <option value="Nayi">Nayi</option>
                     </select>
                     <input type="date" id="flatFuDate" style="flex:1;">
                 </div>
@@ -985,6 +990,49 @@
             <div class="confirm-actions">
                 <button type="button" class="btn-sec" onclick="closeFlatAddFollowUpModal()">CANCEL</button>
                 <button type="button" class="btn-primary" onclick="saveFlatFollowUpFromModal()">ADD FOLLOW UP</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Follow-Up Modal -->
+    <div id="editFollowUpModal" class="custom-modal" onclick="if(event.target===this) closeEditFollowUpModal()">
+        <div class="confirm-card jd-details-card" role="dialog" aria-modal="true" aria-labelledby="editFollowUpTitle">
+            <h3 id="editFollowUpTitle">Edit Follow-Up</h3>
+            <div class="input-group" style="text-align:left;">
+                <label>Reason</label>
+                <select id="editFuReason" style="margin-bottom:8px;">
+                    <option value="Waqt">Waqt</option>
+                    <option value="Baqi Afraad">Baqi Afraad</option>
+                    <option value="Locked">Locked</option>
+                    <option value="Emergency">Emergency</option>
+                    <option value="Judna">Judna</option>
+                    <option value="Puraane">Puraane</option>
+                    <option value="Nayi">Nayi</option>
+                </select>
+                <label>Due Date</label>
+                <input type="date" id="editFuDate" style="margin-bottom:8px;">
+                <label>Note</label>
+                <input type="text" id="editFuNote" placeholder="Compact note...">
+            </div>
+            <div class="confirm-actions">
+                <button type="button" class="btn-sec" onclick="closeEditFollowUpModal()">CANCEL</button>
+                <button type="button" class="btn-primary" onclick="saveEditedFollowUp()">SAVE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Custom Reason Modal -->
+    <div id="addReasonModal" class="custom-modal" onclick="if(event.target===this) closeAddReasonModal()">
+        <div class="confirm-card jd-details-card" role="dialog" aria-modal="true" aria-labelledby="addReasonTitle">
+            <h3 id="addReasonTitle">Add Follow-Up Reason</h3>
+            <div class="input-group" style="text-align:left;">
+                <label>Reason Name</label>
+                <input type="text" id="newCustomReason" placeholder="e.g. Taleem, Mashwara..." autocomplete="off"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();saveCustomReason();}">
+            </div>
+            <div class="confirm-actions">
+                <button type="button" class="btn-sec" onclick="closeAddReasonModal()">CANCEL</button>
+                <button type="button" class="btn-primary" onclick="saveCustomReason()">ADD</button>
             </div>
         </div>
     </div>
@@ -1082,9 +1130,24 @@
     <div id="entry" class="page active">
         <h2 id="formHeader">New Entry</h2>
         <div class="card">
+            <!-- Pinned 3-Tab Category Bar -->
+            <div class="entry-type-tabs" role="tablist" aria-label="Member Category">
+                <button type="button" class="entry-type-tab active" data-type="Mard"
+                    onclick="setEntryType('Mard')">Mard</button>
+                <button type="button" class="entry-type-tab" data-type="Talbaa"
+                    onclick="setEntryType('Talbaa')">Talbaa</button>
+                <button type="button" class="entry-type-tab" data-type="Masturaat"
+                    onclick="setEntryType('Masturaat')">Masturaat</button>
+            </div>
+            <select id="type" class="hidden" onchange="handleTypeChange()">
+                <option value="Mard">Mard</option>
+                <option value="Talbaa">Talbaa</option>
+                <option value="Masturaat">Masturaat</option>
+            </select>
+
             <div class="input-group" id="nameGroup">
                 <label>Full Name <span class="required-star">*</span></label>
-                <input type="text" id="name" placeholder="Enter Full Name">
+                <input type="text" id="name" placeholder="Enter Full Name" autocomplete="off">
             </div>
 
             <div class="input-group hidden" id="masturaatRelationGroup">
@@ -1105,130 +1168,153 @@
                 </select>
                 <div id="masturaatNamePreview" class="field-hint"></div>
                 <div id="extraMahramsBox" class="extra-mahrams-box">
-                    <label style="margin-top:10px;">Additional Mahrams (Optional)</label>
-                    <div id="extraMahramsList" class="extra-mahrams-list"></div>
-                    <div class="extra-mahram-add-row">
-                        <input type="search" id="extraMahramSearch" placeholder="Type Mahram name..." autocomplete="off">
-                        <input type="hidden" id="extraMahramId">
-                        <select id="extraMahramRel">
-                            <option value="Mother">Mother</option>
-                            <option value="Wife">Wife</option>
-                            <option value="Daughter">Daughter</option>
-                            <option value="Sister">Sister</option>
-                            <option value="Niece (Brother's)">Niece (Brother's)</option>
-                            <option value="Niece (Sister's)">Niece (Sister's)</option>
-                            <option value="Aunt">Aunt</option>
-                            <option value="Daughter-in-law">Daughter-in-law</option>
-                            <option value="Mother-in-law">Mother-in-law</option>
-                            <option value="Step-mother">Step-mother</option>
-                            <option value="Step-daughter">Step-daughter</option>
-                            <option value="Foster Relation">Foster Relation</option>
-                        </select>
-                        <button type="button" class="btn-sec btn-icon" aria-label="Add additional Mahram"
-                            title="Add additional Mahram" onclick="addExtraMahram()">
+                    <button type="button" id="toggleExtraMahramBtn" class="entry-collapse-toggle"
+                        onclick="toggleExtraMahramSection()">+ Add Additional Mahram</button>
+                    <div id="extraMahramsContent" class="hidden">
+                        <div id="extraMahramsList" class="extra-mahrams-list"></div>
+                        <div class="extra-mahram-add-row">
+                            <input type="search" id="extraMahramSearch" placeholder="Type Mahram name..."
+                                autocomplete="off">
+                            <input type="hidden" id="extraMahramId">
+                            <select id="extraMahramRel">
+                                <option value="Mother">Mother</option>
+                                <option value="Wife">Wife</option>
+                                <option value="Daughter">Daughter</option>
+                                <option value="Sister">Sister</option>
+                                <option value="Niece (Brother's)">Niece (Brother's)</option>
+                                <option value="Niece (Sister's)">Niece (Sister's)</option>
+                                <option value="Aunt">Aunt</option>
+                                <option value="Daughter-in-law">Daughter-in-law</option>
+                                <option value="Mother-in-law">Mother-in-law</option>
+                                <option value="Step-mother">Step-mother</option>
+                                <option value="Step-daughter">Step-daughter</option>
+                                <option value="Foster Relation">Foster Relation</option>
+                            </select>
+                            <button type="button" class="btn-sec btn-icon" aria-label="Add additional Mahram"
+                                title="Add additional Mahram" onclick="addExtraMahram()">
+                                <svg class="btn-svg" aria-hidden="true">
+                                    <use href="#svg-user-plus"></use>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="waqtTimesRow" style="display:flex; gap:10px; align-items:flex-end;">
+                <div class="input-group" style="flex:2; min-width:0;">
+                    <label id="slot2Label">Highest Waqt</label>
+                    <select id="slot2Select" onchange="handleSlot2Change()"></select>
+                </div>
+                <div class="input-group hidden" id="countGroup" style="flex:1; min-width:0;">
+                    <label>Times</label>
+                    <input type="number" id="count" placeholder="1" value="1" min="1" autocomplete="off">
+                </div>
+            </div>
+
+            <div id="effortRow" class="input-group hidden" style="display:flex; gap:10px; align-items:flex-end;">
+                <div class="input-group hidden" id="youthWaqtGroup" style="flex:2; min-width:0; margin-bottom:0;">
+                    <label>Youth Waqt</label>
+                    <select id="youthWaqtSelect" onchange="syncCountVisibility()"></select>
+                </div>
+            </div>
+
+            <!-- Relational Head of Household / Mahram Linking (Single-Row) -->
+            <div class="input-group hidden" id="linkGroup">
+                <label id="linkGroupLabel">Head of House</label>
+                <input type="checkbox" id="mardIsHead" class="hidden" onchange="handleMardHeadChange()">
+                <div class="entry-inline-row">
+                    <button type="button" id="mardHeadToggleBtn" class="entry-inline-btn hidden"
+                        aria-label="This Mard is Head of House" title="This Mard is Head of House"
+                        onclick="toggleMardHeadBtn()">
+                        <svg class="btn-svg" aria-hidden="true">
+                            <use href="#svg-crown"></use>
+                        </svg>
+                        <span class="crown-active-label">Marked as Head of House</span>
+                    </button>
+                    <input type="search" id="headOfHouseSearch" placeholder="Type head of family name..."
+                        autocomplete="off">
+                    <button type="button" id="addDummyHeadBtn" class="entry-inline-btn hidden"
+                        aria-label="Add Dummy Head" title="Add Dummy Head" onclick="createDummyHeadForFlat()">
+                        <svg class="btn-svg" aria-hidden="true">
+                            <use href="#svg-user-plus"></use>
+                        </svg>
+                    </button>
+                </div>
+                <div id="headOfHouseResults" class="head-search-results hidden"></div>
+                <input type="hidden" id="linkId">
+                <div id="linkMsg"
+                    style="font-size:12px; margin-top:5px; color:var(--success); font-weight:600; display:none;"></div>
+            </div>
+
+            <!-- Collapsible Linked Address Summary -->
+            <div id="entryAddressSummary" class="entry-addr-summary hidden"></div>
+
+            <div id="entryAddressFields">
+                <div style="display:flex; gap:10px;">
+                    <div class="input-group" style="flex:1.5;">
+                        <label>Building <span class="required-star">*</span></label>
+                        <input type="text" id="bldgSelect" list="bldgOptions" placeholder="Type building name..."
+                            oninput="syncWings()" autocomplete="off">
+                        <datalist id="bldgOptions"></datalist>
+                    </div>
+                    <div class="input-group" style="flex:1;">
+                        <label>Wing</label>
+                        <input type="text" id="wingSelect" list="wingOptions" placeholder="Wing" autocomplete="off">
+                        <datalist id="wingOptions"></datalist>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px;">
+                    <div class="input-group" style="flex:1;">
+                        <label>Floor</label>
+                        <input type="number" id="floor" placeholder="0" autocomplete="off">
+                    </div>
+                    <div class="input-group" style="flex:1;">
+                        <label>Flat No <span class="required-star">*</span></label>
+                        <input type="text" id="flat" placeholder="e.g. 101" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <div id="talbaaSection" class="hidden">
+                <div class="entry-inline-row" style="margin-bottom: 12px;">
+                    <div class="input-group" style="flex:1.4; margin-bottom:0;">
+                        <label>Standard / Grade</label>
+                        <select id="talbaaStd" onchange="handleSlot2Change()"></select>
+                    </div>
+                    <div class="input-group" style="flex:0.8; margin-bottom:0;">
+                        <label>Age</label>
+                        <input type="number" id="talbaaAge" placeholder="Age" autocomplete="off">
+                    </div>
+                    <div class="input-group" style="flex:0 0 48px; margin-bottom:0;">
+                        <label style="text-align:center;">Masjid</label>
+                        <input type="checkbox" id="talbaaConn" class="hidden">
+                        <button type="button" id="talbaaConnBtn" class="entry-inline-btn"
+                            aria-label="Connected to Masjid / Arabi" title="Connected to Masjid / Arabi"
+                            onclick="toggleTalbaaConnBtn()">
                             <svg class="btn-svg" aria-hidden="true">
-                                <use href="#svg-user-plus"></use>
+                                <use href="#svg-check"></use>
                             </svg>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <div style="display:flex; gap:10px;">
-                <div class="input-group" style="flex:1;">
-                    <label>Category</label>
-                    <select id="type" onchange="handleTypeChange()">
-                        <option value="Mard">Mard</option>
-                        <option value="Talbaa">Talbaa</option>
-                        <option value="Masturaat">Masturaat</option>
-                    </select>
+            <!-- Collapsible Optional Fields -->
+            <button type="button" id="toggleOptionalFieldsBtn" class="entry-collapse-toggle"
+                onclick="toggleEntryOptionalFields()">+ Add Phone / Notes</button>
+            <div id="entryOptionalFields" class="hidden">
+                <div class="input-group" id="contactGroup">
+                    <label>Phone / Contact</label>
+                    <input type="text" id="contact" placeholder="+91 ..." autocomplete="off">
                 </div>
-                <div class="input-group" style="flex:1;">
-                    <label id="slot2Label">Waqt</label>
-                    <select id="slot2Select" onchange="handleSlot2Change()"></select>
-                </div>
-            </div>
 
-            <div id="effortRow" class="input-group" style="display:flex; gap:10px;">
-                <div class="input-group hidden" id="youthWaqtGroup" style="flex:1;">
-                    <label>Youth Waqt</label>
-                    <select id="youthWaqtSelect"></select>
+                <div class="input-group">
+                    <label>Notes & Follow-up</label>
+                    <textarea id="notes" placeholder="Any special notes or observations..."
+                        autocomplete="off"></textarea>
                 </div>
-                <div class="input-group" style="flex:1;">
-                    <label>Times Completed</label>
-                    <input type="number" id="count" placeholder="1" value="1" min="1">
-                </div>
-            </div>
-
-            <div class="input-group hidden" id="mardHeadGroup">
-                <label class="check-label">
-                    <input type="checkbox" id="mardIsHead" onchange="handleMardHeadChange()">
-                    <span>This Mard is the Head of House</span>
-                </label>
-            </div>
-
-            <!-- Relational Head of Household / Mahram Linking -->
-            <div class="input-group hidden" id="linkGroup">
-                <label id="linkGroupLabel">Head of House</label>
-                <input type="search" id="headOfHouseSearch" placeholder="Type head of family name..."
-                    autocomplete="off">
-                <div id="headOfHouseResults" class="head-search-results hidden"></div>
-                <input type="hidden" id="linkId">
-                <div id="linkMsg"
-                    style="font-size:12px; margin-top:5px; color:var(--success); font-weight:600; display:none;"></div>
-                <button type="button" id="addDummyHeadBtn" class="btn-sec hidden" onclick="createDummyHeadForFlat()">
-                    <svg class="btn-svg" aria-hidden="true">
-                        <use href="#svg-user-plus"></use>
-                    </svg> Add Dummy Head
-                </button>
-            </div>
-
-            <div style="display:flex; gap:10px;">
-                <div class="input-group" style="flex:1.5;">
-                    <label>Building <span class="required-star">*</span></label>
-                    <input type="text" id="bldgSelect" list="bldgOptions" placeholder="Type building name..."
-                        oninput="syncWings()" autocomplete="off">
-                    <datalist id="bldgOptions"></datalist>
-                </div>
-                <div class="input-group" style="flex:1;">
-                    <label>Wing</label>
-                    <input type="text" id="wingSelect" list="wingOptions" placeholder="Wing" autocomplete="off">
-                    <datalist id="wingOptions"></datalist>
-                </div>
-            </div>
-
-            <div style="display:flex; gap:10px;">
-                <div class="input-group" style="flex:1;">
-                    <label>Floor</label>
-                    <input type="number" id="floor" placeholder="0">
-                </div>
-                <div class="input-group" style="flex:1;">
-                    <label>Flat No <span class="required-star">*</span></label>
-                    <input type="text" id="flat" placeholder="e.g. 101">
-                </div>
-            </div>
-
-            <div id="talbaaSection" class="hidden">
-                <div style="display:flex; gap:10px;">
-                    <div class="input-group" style="flex:1;">
-                        <label>Standard / Grade</label>
-                        <select id="talbaaStd"></select>
-                    </div>
-                    <div class="input-group" style="flex:1;">
-                        <label>Age</label>
-                        <input type="number" id="talbaaAge" placeholder="Age">
-                    </div>
-                </div>
-            </div>
-
-            <div class="input-group" id="contactGroup">
-                <label>Phone / Contact</label>
-                <input type="text" id="contact" placeholder="+91 ...">
-            </div>
-
-            <div class="input-group">
-                <label>Notes & Follow-up</label>
-                <textarea id="notes" placeholder="Any special notes or observations..."></textarea>
             </div>
 
             <input type="hidden" id="editId">
@@ -1240,23 +1326,7 @@
 
     <!-- PAGE 2: DIRECTORY & FAMILY SEARCH -->
     <div id="search" class="page">
-        <h2>Household Directory</h2>
-        <div class="card">
-            <label>Locate Family Unit</label>
-            <div style="display:flex; gap:10px; margin-bottom:10px;">
-                <input type="text" id="fBldgSelect" list="familyBldgOptions" style="flex:1.4;" placeholder="Building"
-                    oninput="syncFWings()" autocomplete="off">
-                <datalist id="familyBldgOptions"></datalist>
-                <input type="text" id="fWingSelect" list="familyWingOptions" style="flex:0.8;" placeholder="Wing"
-                    autocomplete="off">
-                <datalist id="familyWingOptions"></datalist>
-                <input type="text" id="fFlat" placeholder="Flat No" style="flex:0.8;">
-            </div>
-            <button class="btn-sec" onclick="searchFamily()">VIEW HOUSEHOLD MEMBERS</button>
-        </div>
-        <div id="familyResult"></div>
-
-        <h2 style="margin-top:30px;">Quick Search & Filter</h2>
+        <h2>Quick Search & Filter</h2>
         <div class="card">
             <div class="input-group">
                 <input type="text" id="sName" placeholder="Search by name..." oninput="handleAdvSearch()">
@@ -1284,19 +1354,20 @@
         <h2>Tashqeel Book</h2>
         <div class="card">
             <label>Dispatch New Jamaat</label>
-            <div style="display:flex; gap:10px; margin-bottom:10px;">
-                <select id="jType" style="flex:1.5;">
-                    <option value="Sheroza">Sheroza (3 Days)</option>
-                    <option value="Ashra">Ashra (10 Days)</option>
-                    <option value="Chilla">Chilla (40 Days)</option>
-                    <option value="4 Maah">4 Maah (4 Months)</option>
-                    <option value="5 Maah">5 Maah (5 Months)</option>
-                    <option value="Sheroza (F)">Sheroza Masturaat (F)</option>
-                    <option value="Ashra (F)">Ashra Masturaat (F)</option>
-                    <option value="Chilla (F)">Chilla Masturaat (F)</option>
-                    <option value="2 Maah (F)">2 Maah Masturaat (F)</option>
+            <div style="display:flex; gap:10px; align-items:stretch; margin-bottom:10px;">
+                <select id="jType" style="flex:1.15; min-width:0; margin:0;">
+                    <option value="Youm 1d">Youm 1d</option>
+                    <option value="Sheroza">Sheroza (3d)</option>
+                    <option value="Ashra">Ashra (10d)</option>
+                    <option value="Chilla">Chilla (40d)</option>
+                    <option value="4 Maah">4 Maah</option>
+                    <option value="5 Maah">5 Maah</option>
+                    <option value="Sheroza (F)">Sheroza (F)</option>
+                    <option value="Ashra (F)">Ashra (F)</option>
+                    <option value="Chilla (F)">Chilla (F)</option>
+                    <option value="2 Maah (F)">2 Maah (F)</option>
                 </select>
-                <input type="date" id="jDate" style="flex:1;">
+                <input type="date" id="jDate" style="flex:1.35; min-width:0; margin:0;">
             </div>
             <button class="btn-primary" onclick="createJamaat()">CREATE JAMAAT</button>
         </div>
@@ -1354,9 +1425,9 @@
     <div id="followup" class="page">
         <h2>Follow Up</h2>
         <div class="fu-mode-switch" role="tablist" aria-label="Follow Up views">
-            <button type="button" class="fu-mode-btn active" id="fuModeIndexBtn" onclick="setFollowUpView('index')">Flat
-                Index</button>
-            <button type="button" class="fu-mode-btn" id="fuModeQueueBtn" onclick="setFollowUpView('queue')">Follow-Up
+            <button type="button" class="fu-mode-btn active" id="fuModeIndexBtn" onclick="setFollowUpView('index')">By
+                Building</button>
+            <button type="button" class="fu-mode-btn" id="fuModeQueueBtn" onclick="setFollowUpView('queue')">Action
                 Queue</button>
         </div>
 
@@ -1377,32 +1448,18 @@
         </div>
 
         <div id="fuQueueView" class="hidden">
-            <div class="fu-pills" id="fuPills" role="tablist" aria-label="Filter follow-ups by progress">
-                <button type="button" class="fu-pill active" data-progress="All"
-                    onclick="setFollowUpFilter('All')">All</button>
-                <button type="button" class="fu-pill pending" data-progress="P" onclick="setFollowUpFilter('P')">Pending
-                    (P)</button>
-                <button type="button" class="fu-pill progress" data-progress="I" onclick="setFollowUpFilter('I')">In
-                    Progress (I)</button>
-                <button type="button" class="fu-pill done" data-progress="D" onclick="setFollowUpFilter('D')">Done
-                    (D)</button>
+            <div class="fu-reason-pills" id="fuReasonPills" role="tablist" aria-label="Filter follow-ups by reason">
             </div>
 
-            <div class="card">
-                <label>Filter Follow Ups</label>
-                <div class="followup-filter-row">
-                    <select id="fuFilterReason" onchange="renderFollowUps()">
-                        <option value="All">All Reasons</option>
-                        <option value="Emergency">Emergency</option>
-                        <option value="New">New</option>
-                        <option value="Judna">Judna</option>
-                        <option value="5 Aamaal">5 Aamaal</option>
-                        <option value="Jamaat">Jamaat</option>
-                    </select>
-                    <input type="text" id="fuSearch" placeholder="Search member, flat, or note..."
-                        oninput="renderFollowUps()">
-                </div>
-                <input type="hidden" id="fuFilterStatus" value="All">
+            <div class="fu-filter-bar">
+                <input type="text" id="fuSearch" style="flex:1; min-width:0;" placeholder="Search name, flat, note..."
+                    oninput="renderFollowUps()">
+                <button type="button" id="fuToggleDoneBtn" class="btn-sec fu-bar-btn"
+                    onclick="toggleFollowUpDoneView()">Open</button>
+                <button type="button" id="fuSortBtn" class="btn-sec fu-bar-btn"
+                    onclick="toggleFollowUpSort()">Priority</button>
+                <input type="hidden" id="fuFilterReason" value="All">
+                <input type="hidden" id="fuFilterStatus" value="Open">
             </div>
 
             <div id="followupList"></div>
@@ -1494,11 +1551,17 @@
                 <span class="stat-label">ASHRA</span>
             </div>
         </div>
-        <div class="stat-grid-3">
+        <div class="stat-grid">
             <div class="stat-box" onclick="drillDown('waqt', 'Sheroza', 'Talbaa')">
                 <span class="stat-val" id="t_sh">0</span>
                 <span class="stat-label">SHEROZA</span>
             </div>
+            <div class="stat-box" onclick="drillDown('youm', 'Youm', 'Talbaa')">
+                <span class="stat-val" id="t_youm">0</span>
+                <span class="stat-label">YOUM</span>
+            </div>
+        </div>
+        <div class="stat-grid">
             <div class="stat-box" onclick="drillDown('waqt', 'None', 'Talbaa')">
                 <span class="stat-val" id="t_none" style="color:#aaa;">0</span>
                 <span class="stat-label">NONE</span>
@@ -1754,9 +1817,16 @@
 
         let currentViewId = null, activeJamaatId = null, formExtraMahrams = [];
 
+        function getLocalDateStr(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
         // --- LIFECYCLE INITIALIZATION ---
         window.onload = () => {
-            const today = new Date().toISOString().split('T')[0];
+            const today = getLocalDateStr();
             document.getElementById('jDate').value = today;
             const fuDue = document.getElementById('fuDue');
             if (fuDue && !fuDue.value) fuDue.value = today;
@@ -1764,13 +1834,15 @@
             initStandards();
             loadDropdowns();
             refreshHeadOfHouseOptions();
-            handleTypeChange();
+            resetForm();
             updateStats();
             updateBackupDisplay();
             renderJamaats();
             renderBuildingList();
             renderColonyIndex();
             renderFollowUps();
+            renderFollowUpReasonPills();
+            syncCustomReasonOptions();
             setFollowUpView(localStorage.getItem('COLONY_FU_VIEW') || 'index');
             initTheme();
             setupDummyHeadListeners();
@@ -1800,18 +1872,21 @@
             applyTheme(saved || 'light');
         }
 
-        function initStandards() {
-            const stds = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th", "FY", "SY", "TY", "4th Year UG", "PG", "Hifz", "Aalim"];
-            document.getElementById('talbaaStd').innerHTML = stds.map(s => `<option value="${s}">${s}</option>`).join('');
+        function initStandards(cat) {
+            const kidStds = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"];
+            const youthStds = ["8th", "9th", "10th", "11th", "12th", "FY", "SY", "TY", "4th Year UG", "PG", "Hifz", "Aalim"];
+            const stds = cat === 'Kid' ? kidStds : cat === 'Youth' ? youthStds : [...kidStds, ...youthStds];
+            const sel = document.getElementById('talbaaStd');
+            if (!sel) return;
+            sel.innerHTML = '<option value="">Select Standard...</option>' + stds.map(s => `<option value="${s}">${s}</option>`).join('');
         }
 
         function getTalbaaAllowedWaqts(std, cat) {
-            if (cat === 'Kid') return ['None', 'Sheroza'];
+            if (cat === 'Kid') return ['None'];
             const s = String(std || '').trim();
             const after10th = ['11th', '12th', 'FY', 'SY', 'TY', '4th Year UG', 'PG', 'Hifz', 'Aalim'];
-            if (after10th.includes(s)) return ['None', 'Sheroza', 'Ashra', 'Chilla'];
-            if (s === '10th') return ['None', 'Sheroza', 'Ashra'];
-            return ['None', 'Sheroza'];
+            if (after10th.includes(s)) return ['None', '1 Day', 'Sheroza', 'Ashra', 'Chilla'];
+            return ['None', 'Youm 1d', 'Sheroza'];
         }
 
         function getMasturaatCounts(record) {
@@ -2075,6 +2150,7 @@
                 msg.innerText = `Linked to: ${p.name} (${p.bldg} ${p.wing || ''} #${p.flat})`;
                 msg.style.display = 'block';
                 msg.style.color = "var(--success)";
+                collapseEntryAddress(p);
             } else {
                 if (targetId) {
                     msg.innerText = "Member ID not found";
@@ -2084,9 +2160,68 @@
                     msg.style.display = 'none';
                     msg.style.color = "var(--success)";
                 }
+                expandEntryAddress();
             }
             updateMasturaatPreview();
             updateDummyHeadButton();
+        }
+
+        function collapseEntryAddress(p) {
+            const fields = document.getElementById('entryAddressFields');
+            const summary = document.getElementById('entryAddressSummary');
+            if (!fields || !summary || !p) return;
+            const type = document.getElementById('type')?.value;
+            fields.classList.add('hidden');
+            if (type === 'Talbaa' || type === 'Masturaat') {
+                summary.classList.add('hidden');
+                return;
+            }
+            const parts = [p.bldg, p.wing ? `Wing ${p.wing}` : '', p.flat ? `Flat ${p.flat}` : ''].filter(Boolean);
+            summary.textContent = `Address: ${parts.join(' · ') || 'Linked'}`;
+            summary.classList.remove('hidden');
+        }
+
+        function expandEntryAddress() {
+            const type = document.getElementById('type')?.value;
+            const fields = document.getElementById('entryAddressFields');
+            const summary = document.getElementById('entryAddressSummary');
+            if (summary) summary.classList.add('hidden');
+            if (fields) fields.classList.toggle('hidden', type === 'Talbaa' || type === 'Masturaat');
+        }
+
+        function toggleEntryAddressFields() {
+            const fields = document.getElementById('entryAddressFields');
+            if (!fields) return;
+            fields.classList.toggle('hidden');
+        }
+
+        function toggleExtraMahramSection(forceState) {
+            const content = document.getElementById('extraMahramsContent');
+            const btn = document.getElementById('toggleExtraMahramBtn');
+            if (!content || !btn) return;
+            const show = typeof forceState === 'boolean' ? forceState : content.classList.contains('hidden');
+            content.classList.toggle('hidden', !show);
+            btn.textContent = show ? '− Hide Additional Mahrams' : '+ Add Additional Mahram';
+        }
+
+        function toggleEntryOptionalFields(forceState) {
+            const box = document.getElementById('entryOptionalFields');
+            const btn = document.getElementById('toggleOptionalFieldsBtn');
+            if (!box || !btn) return;
+            const show = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+            const isMasturaat = document.getElementById('type')?.value === 'Masturaat';
+            box.classList.toggle('hidden', !show);
+            btn.textContent = show
+                ? (isMasturaat ? '− Hide Notes' : '− Hide Phone / Notes')
+                : (isMasturaat ? '+ Add Notes' : '+ Add Phone / Notes');
+        }
+
+        function setEntryType(type) {
+            const sel = document.getElementById('type');
+            if (sel) {
+                sel.value = type;
+                handleTypeChange();
+            }
         }
 
         function viewLinkedHead() {
@@ -2106,30 +2241,55 @@
 
         // --- NAVIGATION & MOBILE BACK BUTTON ---
         let currentPageId = 'entry';
-        try { history.replaceState({ page: 'entry' }, '', '#entry'); } catch {}
+        let navStack = ['entry'];
+        try { history.replaceState({ page: 'entry' }, '', '#entry'); } catch { }
+
+        function syncBottomNavActive(page) {
+            const navMap = { entry: 'entry', search: 'search', tashqeel: 'tashqeel', jamaatDetail: 'tashqeel', followup: 'followup', stats: 'stats', drillDownList: 'stats', admin: 'admin' };
+            const tab = navMap[page] || 'entry';
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelector(`.nav-item[onclick*="'${tab}'"]`)?.classList.add('active');
+        }
 
         window.addEventListener('popstate', (event) => {
-            const openModals = ['confirmModal', 'profileModal', 'jdDetailsModal', 'flatMetModal', 'flatFollowUpModal', 'flatAddFollowUpModal', 'flatInspectModal'];
+            const openModals = ['confirmModal', 'profileModal', 'jdDetailsModal', 'flatMetModal', 'flatFollowUpModal', 'flatAddFollowUpModal', 'flatInspectModal', 'editFollowUpModal', 'addReasonModal'];
             const openModal = openModals.find(id => {
                 const el = document.getElementById(id);
                 return el && el.style.display === 'flex';
             });
             if (openModal) {
                 document.getElementById(openModal).style.display = 'none';
-                try { history.pushState({ page: currentPageId }, '', '#' + currentPageId); } catch {}
                 return;
             }
-            const targetPage = event.state?.page || 'entry';
+            if (currentPageId === 'followup' && typeof bldgIndexState !== 'undefined' && bldgIndexState.level !== 'buildings') {
+                indexGoBack();
+                return;
+            }
+            if (currentPageId === 'jamaatDetail') {
+                if (navStack[navStack.length - 1] === 'jamaatDetail') navStack.pop();
+                navToPage('tashqeel', true);
+                syncBottomNavActive('tashqeel');
+                return;
+            }
+            if (currentPageId === 'drillDownList') {
+                if (navStack[navStack.length - 1] === 'drillDownList') navStack.pop();
+                navToPage('stats', true);
+                syncBottomNavActive('stats');
+                return;
+            }
+            if (navStack.length > 1) navStack.pop();
+            const targetPage = event.state?.page || navStack[navStack.length - 1] || currentPageId;
             navToPage(targetPage, true);
-            const navMap = { entry: 'entry', search: 'search', tashqeel: 'tashqeel', jamaatDetail: 'tashqeel', followup: 'followup', stats: 'stats', drillDownList: 'stats', admin: 'admin' };
-            const tab = navMap[targetPage] || 'entry';
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.querySelector(`.nav-item[onclick*="'${tab}'"]`)?.classList.add('active');
+            syncBottomNavActive(targetPage);
         });
 
         function navTo(page, el) {
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             if (el) el.classList.add('active');
+            if (page === 'followup') {
+                bldgIndexState = { level: 'buildings', bldg: '', wing: '', floor: '' };
+                fuScopedFlat = null;
+            }
             navToPage(page);
         }
 
@@ -2138,7 +2298,8 @@
             const target = document.getElementById(page);
             if (target) target.classList.add('active');
             if (!fromPopState && page !== currentPageId) {
-                try { history.pushState({ page }, '', '#' + page); } catch {}
+                if (navStack[navStack.length - 1] !== page) navStack.push(page);
+                try { history.pushState({ page }, '', '#' + page); } catch { }
             }
             currentPageId = page;
             if (page === 'stats') {
@@ -2152,6 +2313,8 @@
             if (page === 'followup') {
                 renderColonyIndex();
                 renderFollowUps();
+                renderFollowUpReasonPills();
+                syncCustomReasonOptions();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -2159,36 +2322,66 @@
         // --- FORM HANDLING & ENTRY MANAGEMENT ---
         function handleTypeChange() {
             const type = document.getElementById('type').value;
+            document.querySelectorAll('.entry-type-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.type === type);
+            });
             const slot2 = document.getElementById('slot2Select');
             const talbaaSec = document.getElementById('talbaaSection');
             const contact = document.getElementById('contactGroup');
             const link = document.getElementById('linkGroup');
             const linkLabel = document.getElementById('linkGroupLabel');
-            const mardHead = document.getElementById('mardHeadGroup');
+            const mardHeadBtn = document.getElementById('mardHeadToggleBtn');
+            const headSearch = document.getElementById('headOfHouseSearch');
             const checkbox = document.getElementById('mardIsHead');
             const nameGroup = document.getElementById('nameGroup');
             const nameInput = document.getElementById('name');
             const relGroup = document.getElementById('masturaatRelationGroup');
 
+            if (headSearch) {
+                headSearch.classList.remove('hidden');
+                headSearch.disabled = false;
+            }
             talbaaSec.classList.add('hidden');
             contact.classList.remove('hidden');
             link.classList.add('hidden');
-            mardHead.classList.add('hidden');
+            if (mardHeadBtn) mardHeadBtn.classList.add('hidden');
             if (nameGroup) nameGroup.classList.toggle('hidden', type === 'Masturaat');
             if (nameInput) nameInput.required = type !== 'Masturaat';
             if (relGroup) relGroup.classList.toggle('hidden', type !== 'Masturaat');
-            if (linkLabel) linkLabel.innerText = type === 'Masturaat' ? 'Mahram (Adult Mard) *' : 'Head of House';
+            if (linkLabel) linkLabel.innerHTML = type === 'Masturaat' ? 'Mahram (Adult Mard) <span class="required-star">*</span>' : 'Head of House <span class="required-star">*</span>';
             const extraBox = document.getElementById('extraMahramsBox');
-            if (type === 'Masturaat' && relGroup && extraBox) {
-                relGroup.insertBefore(link, extraBox);
-            } else if (mardHead && mardHead.parentElement) {
-                mardHead.after(link);
+            const waqtRow = document.getElementById('waqtTimesRow');
+            const effortRow = document.getElementById('effortRow');
+            const addrFields = document.getElementById('entryAddressFields');
+            const addrSummary = document.getElementById('entryAddressSummary');
+
+            if (type === 'Masturaat') {
+                if (relGroup) relGroup.appendChild(link);
+                if (relGroup && waqtRow) relGroup.after(waqtRow);
+                if (waqtRow && extraBox) waqtRow.after(extraBox);
+                if (addrFields) addrFields.classList.add('hidden');
+                if (addrSummary) addrSummary.classList.add('hidden');
+            } else if (type === 'Mard') {
+                if (nameGroup && link) nameGroup.after(link);
+                if (link && addrSummary) link.after(addrSummary);
+                if (addrSummary && addrFields) addrSummary.after(addrFields);
+                if (addrFields && waqtRow) addrFields.after(waqtRow);
+                if (waqtRow && effortRow) waqtRow.after(effortRow);
+                if (relGroup && extraBox) relGroup.appendChild(extraBox);
+            } else {
+                if (nameGroup && waqtRow) nameGroup.after(waqtRow);
+                if (waqtRow && link) waqtRow.after(link);
+                if (link && effortRow) link.after(effortRow);
+                if (effortRow && talbaaSec) effortRow.after(talbaaSec);
+                if (relGroup && extraBox) relGroup.appendChild(extraBox);
+                if (addrFields) addrFields.classList.add('hidden');
+                if (addrSummary) addrSummary.classList.add('hidden');
             }
             checkbox.disabled = type !== 'Mard';
 
             let opts = [];
             if (type === 'Talbaa') {
-                document.getElementById('slot2Label').innerText = "Category";
+                document.getElementById('slot2Label').innerText = "Sub-Category";
                 opts = ['Kid', 'Youth'];
                 talbaaSec.classList.remove('hidden');
                 link.classList.remove('hidden');
@@ -2200,7 +2393,8 @@
                     link.classList.remove('hidden');
                 }
                 if (type === 'Mard') {
-                    mardHead.classList.remove('hidden');
+                    link.classList.remove('hidden');
+                    if (mardHeadBtn) mardHeadBtn.classList.remove('hidden');
                     requestAnimationFrame(handleMardHeadChange);
                 }
             }
@@ -2208,6 +2402,7 @@
             handleSlot2Change();
             updateMasturaatPreview();
             if (type === 'Masturaat') renderExtraMahrams();
+            toggleEntryOptionalFields(!document.getElementById('entryOptionalFields')?.classList.contains('hidden'));
             updateDummyHeadButton();
         }
 
@@ -2230,12 +2425,39 @@
             renderExtraMahrams();
         }
 
+        function toggleMardHeadBtn() {
+            const cb = document.getElementById('mardIsHead');
+            if (!cb) return;
+            cb.checked = !cb.checked;
+            handleMardHeadChange();
+        }
+
+        function toggleTalbaaConnBtn() {
+            const cb = document.getElementById('talbaaConn');
+            const btn = document.getElementById('talbaaConnBtn');
+            if (!cb || !btn) return;
+            cb.checked = !cb.checked;
+            btn.classList.toggle('active-masjid', cb.checked);
+        }
+
         function handleMardHeadChange() {
             const type = document.getElementById('type').value;
-            const isHead = document.getElementById('mardIsHead').checked;
-            const link = document.getElementById('linkGroup');
-            if (type !== 'Mard') return;
-            link.classList.toggle('hidden', isHead);
+            const isHead = type === 'Mard' && document.getElementById('mardIsHead').checked;
+            const headSearch = document.getElementById('headOfHouseSearch');
+            const headBtn = document.getElementById('mardHeadToggleBtn');
+            const results = document.getElementById('headOfHouseResults');
+            if (headBtn) headBtn.classList.toggle('active-crown', isHead);
+            if (headSearch) {
+                headSearch.classList.toggle('hidden', isHead);
+                headSearch.disabled = isHead;
+            }
+            if (isHead) {
+                document.getElementById('linkId').value = '';
+                if (headSearch) headSearch.value = '';
+                if (results) results.classList.add('hidden');
+                document.getElementById('linkMsg').style.display = 'none';
+                expandEntryAddress();
+            }
             updateDummyHeadButton();
         }
 
@@ -2267,8 +2489,9 @@
             const flat = normalizeHouseValue(document.getElementById('flat')?.value);
             const linkId = (document.getElementById('linkId')?.value || '').trim();
 
+            const isHead = document.getElementById('type')?.value === 'Mard' && document.getElementById('mardIsHead')?.checked;
             const hasExistingHead = Boolean(findHouseHeadForAddress(bldg, wing, floor, flat));
-            const shouldShow = isLinkVisible && !linkId && !hasExistingHead;
+            const shouldShow = isLinkVisible && !isHead && !linkId && !hasExistingHead;
             btn.classList.toggle('hidden', !shouldShow);
         }
 
@@ -2346,21 +2569,49 @@
             showToast(`Dummy head "${dummyHead.name}" created & linked`, "success");
         }
 
+        function syncCountVisibility() {
+            const type = document.getElementById('type').value;
+            const slot2Val = document.getElementById('slot2Select').value;
+            const waqtRow = document.getElementById('waqtTimesRow');
+            const effortRow = document.getElementById('effortRow');
+            const countGrp = document.getElementById('countGroup');
+            if (!effortRow || !countGrp || !waqtRow) return;
+
+            if (type === 'Talbaa') {
+                if (slot2Val === 'Kid') {
+                    effortRow.classList.add('hidden');
+                    countGrp.classList.add('hidden');
+                } else {
+                    const yWaqt = document.getElementById('youthWaqtSelect')?.value || 'None';
+                    effortRow.classList.remove('hidden');
+                    effortRow.appendChild(countGrp);
+                    countGrp.classList.toggle('hidden', yWaqt === 'None');
+                }
+            } else {
+                effortRow.classList.add('hidden');
+                waqtRow.appendChild(countGrp);
+                countGrp.classList.toggle('hidden', slot2Val === 'None');
+            }
+        }
+
         function handleSlot2Change() {
             const type = document.getElementById('type').value;
             const val = document.getElementById('slot2Select').value;
-            const row = document.getElementById('effortRow');
             const youthGrp = document.getElementById('youthWaqtGroup');
+            const stdSel = document.getElementById('talbaaStd');
 
             youthGrp.classList.add('hidden');
-            row.classList.remove('hidden');
 
             if (type === 'Talbaa') {
-                if (val === 'Kid') {
-                    row.classList.add('hidden');
-                } else {
+                const prevStd = stdSel?.value || '';
+                initStandards(val);
+                if (stdSel) {
+                    const hasOpt = Array.from(stdSel.options).some(o => o.value === prevStd);
+                    stdSel.value = hasOpt ? prevStd : '';
+                }
+                if (val === 'Youth') {
                     youthGrp.classList.remove('hidden');
-                    const std = document.getElementById('talbaaStd')?.value || '9th';
+                    const std = stdSel?.value || '';
                     const allowed = getTalbaaAllowedWaqts(std, 'Youth');
                     const youthSel = document.getElementById('youthWaqtSelect');
                     const prev = youthSel.value;
@@ -2368,6 +2619,7 @@
                     if (allowed.includes(prev)) youthSel.value = prev;
                 }
             }
+            syncCountVisibility();
         }
 
         function processSave() {
@@ -2386,6 +2638,16 @@
                     return;
                 }
                 name = `${mahramRelation} of ${mahram.name}`;
+            }
+
+            if (type === 'Mard' && !document.getElementById('mardIsHead').checked && !linkId) {
+                showToast("Mark as Head of House or select a Head of House first!", "error");
+                return;
+            }
+
+            if (type === 'Talbaa' && !linkId) {
+                showToast("Select a Head of House for Talbaa first!", "error");
+                return;
             }
 
             if (!name || !bldg || !flat) {
@@ -2422,7 +2684,7 @@
                 floor: document.getElementById('floor').value || '',
                 flat,
                 waqt: waqt || 'None',
-                count: parseInt(document.getElementById('count').value) || 1,
+                count: (waqt === 'None' || waqt === 'N/A' || !waqt) ? 0 : (parseInt(document.getElementById('count').value) || 1),
                 contact: document.getElementById('contact').value.trim(),
                 linkId,
                 primaryHeadId: existing?.primaryHeadId || linkId,
@@ -2447,20 +2709,65 @@
                 talbaaCat: type === 'Talbaa' ? document.getElementById('slot2Select').value : '',
                 talbaaStd: type === 'Talbaa' ? document.getElementById('talbaaStd').value : '',
                 talbaaAge: type === 'Talbaa' ? document.getElementById('talbaaAge').value : '',
-                talbaaConn: '',
+                talbaaConn: type === 'Talbaa'
+                    ? (document.getElementById('talbaaConn')?.checked ? 'Yes' : 'No')
+                    : '',
                 timestamp: existing?.timestamp || new Date().toISOString()
             };
 
             const idx = db.findIndex(r => r.id === id);
             if (idx > -1) {
                 db[idx] = entry;
-                showToast(`Record updated for ${name}`, 'success');
+                let syncedFamilyCount = 0;
+                if (existing && entry.type === 'Mard' && entry.isHouseHead === true &&
+                    (existing.bldg !== entry.bldg || (existing.wing || '') !== entry.wing || (existing.floor || '') !== entry.floor || existing.flat !== entry.flat)) {
+                    db.forEach(r => {
+                        if (r.id !== id && (r.linkId === id || r.mahramId === id)) {
+                            r.bldg = entry.bldg;
+                            r.wing = entry.wing;
+                            r.floor = entry.floor;
+                            r.flat = entry.flat;
+                            syncedFamilyCount++;
+                        }
+                    });
+                }
+                showToast(
+                    syncedFamilyCount > 0
+                        ? `Record updated for ${name} & ${syncedFamilyCount} linked family member(s)`
+                        : `Record updated for ${name}`,
+                    'success'
+                );
             } else {
                 db.push(entry);
                 showToast(`New member registered (${id})`, 'success');
             }
 
             saveDB();
+            if (type === 'Talbaa' && entry.talbaaConn !== 'Yes') {
+                const existingFu = typeof findExistingFollowUpForPerson === 'function'
+                    ? findExistingFollowUpForPerson(id, name)
+                    : null;
+                if (!existingFu && typeof followups !== 'undefined') {
+                    const today = new Date().toISOString().split('T')[0];
+                    followups.push({
+                        id: generateId('FU'),
+                        member: name,
+                        memberId: id,
+                        bldg: entry.bldg,
+                        wing: entry.wing,
+                        floor: entry.floor,
+                        flat: entry.flat,
+                        reason: 'Judna',
+                        progress: 'P',
+                        due: today,
+                        note: 'Not connected to Masjid / Arabi — follow up to connect',
+                        createdAt: new Date().toISOString()
+                    });
+                    if (typeof saveFollowUps === 'function') saveFollowUps();
+                    if (typeof renderFollowUps === 'function') renderFollowUps();
+                    if (typeof renderColonyIndex === 'function') renderColonyIndex();
+                }
+            }
             if (typeof window.refreshQuickSearchLists === 'function') window.refreshQuickSearchLists();
             resetForm();
             updateStats();
@@ -2470,22 +2777,34 @@
         function resetForm() {
             document.getElementById('editId').value = '';
             document.getElementById('name').value = '';
+            document.getElementById('bldgSelect').value = '';
+            document.getElementById('wingSelect').value = '';
             document.getElementById('floor').value = '';
             document.getElementById('flat').value = '';
             document.getElementById('contact').value = '';
             document.getElementById('linkId').value = '';
             document.getElementById('headOfHouseSearch').value = '';
+            if (document.getElementById('extraMahramSearch')) document.getElementById('extraMahramSearch').value = '';
+            if (document.getElementById('extraMahramId')) document.getElementById('extraMahramId').value = '';
             document.getElementById('notes').value = '';
             document.getElementById('talbaaAge').value = '';
+            if (document.getElementById('talbaaStd')) document.getElementById('talbaaStd').value = '';
+            if (document.getElementById('talbaaConn')) document.getElementById('talbaaConn').checked = false;
+            if (document.getElementById('talbaaConnBtn')) document.getElementById('talbaaConnBtn').classList.remove('active-masjid');
             document.getElementById('count').value = '1';
             document.getElementById('mardIsHead').checked = false;
-            document.getElementById('mardHeadGroup').classList.add('hidden');
+            if (document.getElementById('mardHeadToggleBtn')) document.getElementById('mardHeadToggleBtn').classList.remove('active-crown');
+            document.getElementById('headOfHouseSearch').disabled = false;
+            document.getElementById('headOfHouseSearch').placeholder = 'Type head of family name...';
             document.getElementById('linkMsg').style.display = 'none';
             if (document.getElementById('masturaatRelation')) {
                 document.getElementById('masturaatRelation').value = 'Wife';
             }
             formExtraMahrams = [];
             renderExtraMahrams();
+            expandEntryAddress();
+            toggleExtraMahramSection(false);
+            toggleEntryOptionalFields(false);
 
             document.getElementById('formHeader').innerText = "New Entry";
             document.getElementById('saveBtn').innerText = "SAVE ENTRY";
@@ -2512,8 +2831,14 @@
                 if (r.talbaaCat === 'Youth') {
                     document.getElementById('youthWaqtSelect').value = r.waqt || 'None';
                 }
-                document.getElementById('talbaaStd').value = r.talbaaStd || '1st';
+                document.getElementById('talbaaStd').value = r.talbaaStd || '';
                 document.getElementById('talbaaAge').value = r.talbaaAge || '';
+                if (document.getElementById('talbaaConn')) {
+                    document.getElementById('talbaaConn').checked = r.talbaaConn === 'Yes';
+                }
+                if (document.getElementById('talbaaConnBtn')) {
+                    document.getElementById('talbaaConnBtn').classList.toggle('active-masjid', r.talbaaConn === 'Yes');
+                }
             } else {
                 document.getElementById('slot2Select').value = r.waqt || 'None';
                 if (r.type === 'Mard') {
@@ -2531,6 +2856,7 @@
             }
 
             document.getElementById('count').value = r.count || 1;
+            syncCountVisibility();
             document.getElementById('bldgSelect').value = r.bldg;
             syncWings();
             document.getElementById('wingSelect').value = r.wing || '';
@@ -2544,6 +2870,12 @@
 
             document.getElementById('formHeader').innerText = "Edit Profile: " + r.name;
             document.getElementById('saveBtn').innerText = "UPDATE RECORD";
+            toggleEntryOptionalFields(Boolean(r.contact || r.notes));
+            if (linkedHead && !(r.type === 'Mard' && r.isHouseHead === true)) {
+                collapseEntryAddress(linkedHead);
+            } else {
+                expandEntryAddress();
+            }
             updateDummyHeadButton();
             closeProfile();
         }
@@ -2727,15 +3059,19 @@
                             const dependents = db.filter(r => r.linkId === record.id);
                             db.splice(0, db.length, ...db.filter(r => r.id !== record.id));
                             if (deletedWasHead) {
-                                const replacement = dependents.find(r => r.type === 'Mard') || dependents[0];
+                                const replacement = dependents.find(r => r.type === 'Mard');
                                 if (replacement) {
-                                    replacement.isHouseHead = replacement.type === 'Mard';
+                                    replacement.isHouseHead = true;
                                     replacement.linkId = '';
                                     dependents.filter(r => r.id !== replacement.id).forEach(r => {
-                                        r.linkId = replacement.type === 'Mard' ? replacement.id : '';
+                                        r.linkId = replacement.id;
+                                        if (r.type === 'Masturaat') r.mahramId = replacement.id;
                                     });
                                 } else {
-                                    dependents.forEach(r => { r.linkId = ''; });
+                                    dependents.forEach(r => {
+                                        r.linkId = '';
+                                        if (r.mahramId === record.id) r.mahramId = '';
+                                    });
                                 }
                             } else {
                                 db.forEach(r => {
@@ -2937,7 +3273,12 @@
         function closeJamaatDetail() {
             activeJamaatId = null;
             window.activeJamaatId = null;
-            navTo('tashqeel', document.querySelectorAll('.nav-item')[2]);
+            if (currentPageId === 'jamaatDetail' && navStack[navStack.length - 1] === 'jamaatDetail') {
+                history.back();
+            } else {
+                navToPage('tashqeel', true);
+                syncBottomNavActive('tashqeel');
+            }
             renderJamaats();
         }
 
@@ -2948,7 +3289,12 @@
 
             if (!n && !b && !w && !f) return;
 
+            const activeJ = jamaats.find(x => x.id === activeJamaatId);
+            const masturaatOnly = activeJ ? isMasturaatJamaat(activeJ) : false;
+            const talbaaOnly = activeJ ? normalizeJamaatWaqt(activeJ.type) === 'Youm 1d' : false;
+
             const hits = db.filter(r =>
+                (masturaatOnly ? r.type === 'Masturaat' : talbaaOnly ? (r.type === 'Talbaa' && r.talbaaCat === 'Youth') : r.type !== 'Masturaat') &&
                 (!n || r.name.toLowerCase().includes(n)) &&
                 (!b || r.bldg.toLowerCase().includes(b)) &&
                 (!w || (r.wing && r.wing.toLowerCase().includes(w))) &&
@@ -2972,6 +3318,7 @@
 
         function normalizeJamaatWaqt(jType) {
             let clean = String(jType || '').replace(' (F)', '').replace(' Masturaat', '');
+            if (clean.includes('Youm 1d') || clean.includes('1 Day')) return 'Youm 1d';
             if (clean.includes('Sheroza')) return 'Sheroza';
             if (clean.includes('Ashra')) return 'Ashra';
             if (clean.includes('Chilla')) return 'Chilla';
@@ -2996,6 +3343,11 @@
             const p = db.find(x => x.id === id);
             if (!p) return;
             const targetWaqt = normalizeJamaatWaqt(j.type);
+
+            if (targetWaqt === 'Youm 1d' && p.type !== 'Talbaa') {
+                showToast("Youm 1d Jamaat is for Talbaa only.", "error");
+                return;
+            }
 
             if (p.type === 'Talbaa') {
                 const allowed = getTalbaaAllowedWaqts(p.talbaaStd, p.talbaaCat);
@@ -3193,11 +3545,14 @@
                 closeFlatFollowUpModal();
                 closeFlatAddFollowUpModal();
                 closeFlatInspectModal();
+                closeEditFollowUpModal();
+                closeAddReasonModal();
             }
         });
 
         function getJamaatDays(jType) {
             const clean = normalizeJamaatWaqt(jType);
+            if (clean === 'Youm 1d' || clean === '1 Day') return 1;
             if (clean === 'Sheroza') return 3;
             if (clean === 'Ashra') return 10;
             if (clean === 'Chilla') return 40;
@@ -3246,9 +3601,9 @@
             const now = new Date().toISOString();
             const isCompleted = j.completed === true;
             const endDate = getJamaatEndDate(j);
-            const fuReason = isCompleted ? '5 Aamaal' : status;
+            const fuReason = isCompleted ? 'Judna' : status;
             const fuNote = isCompleted
-                ? `Completed ${j.type} (${j.date || 'N/A'} → ${endDate}) — Judna / 5 Aamaal`
+                ? `Completed ${j.type} (${j.date || 'N/A'} → ${endDate}) — 5 Aamaal / Judna`
                 : `Assigned to ${j.type} (${j.date || 'N/A'}) — Pending completion`;
             followups.unshift({
                 id: generateId('FU'),
@@ -3269,6 +3624,8 @@
             saveFollowUps();
             renderJamaatMembers();
             renderFollowUps();
+            renderFollowUpReasonPills();
+            syncCustomReasonOptions();
             if (typeof renderColonyIndex === 'function') renderColonyIndex();
             showToast(isCompleted ? `Logged 5 Aamaal follow-up` : `Logged ${status} follow-up (pending completion)`, "success");
         }
@@ -3295,7 +3652,7 @@
             }
 
             showConfirm("Finalize Jamaat", `Complete this Jamaat? This will update stats & rankings for ${completedCount} members.`, () => {
-                const ranks = { 'None': 0, 'Sheroza': 1, 'Ashra': 2, 'Chilla': 3, '4 Maah': 4, '5 Maah': 5, '2 Maah': 4 };
+                const ranks = { 'None': 0, 'Youm 1d': 1, '1 Day': 1, 'Sheroza': 2, 'Ashra': 3, 'Chilla': 4, '4 Maah': 5, '5 Maah': 6, '2 Maah': 5 };
                 const clean = normalizeJamaatWaqt(j.type);
                 const masturaatMode = isMasturaatJamaat(j);
                 j.completionSnapshot = [];
@@ -3337,9 +3694,9 @@
                     const isSameJamaat = f.jamaatId === j.id ||
                         (String(f.note || '').includes(`Assigned to ${j.type}`) && j.members.some(m => (m.masturaatId || m.id) === f.memberId));
                     if (isSameJamaat) {
-                        f.reason = '5 Aamaal';
+                        f.reason = 'Judna';
                         f.due = endDate;
-                        f.note = `Completed ${j.type} (${j.date || 'N/A'} → ${endDate}) — Judna / 5 Aamaal`;
+                        f.note = `Completed ${j.type} (${j.date || 'N/A'} → ${endDate}) — 5 Aamaal / Judna`;
                         f.updatedAt = new Date().toISOString();
                         fuUpdated = true;
                     }
@@ -3374,6 +3731,7 @@
 
             set('t_kids', cntCat('Kid'));
             set('t_youth', cntCat('Youth'));
+            set('t_youm', db.filter(r => r.type === 'Talbaa' && (r.talbaaCat === 'Kid' || r.waqt === 'Youm 1d' || r.waqt === '1 Day')).length);
             set('t_ch', cnt('Talbaa', 'Chilla'));
             set('t_as', cnt('Talbaa', 'Ashra'));
             set('t_sh', cnt('Talbaa', 'Sheroza'));
@@ -3468,11 +3826,18 @@
         }
 
         function drillDown(field, val, type) {
-            const res = db.filter(r => r[field] === val && (!type || r.type === type)).sort((a, b) => {
+            const res = db.filter(r => {
+                if (field === 'youm') {
+                    return r.type === 'Talbaa' && (r.talbaaCat === 'Kid' || r.waqt === 'Youm 1d' || r.waqt === '1 Day');
+                }
+                return r[field] === val && (!type || r.type === type);
+            }).sort((a, b) => {
                 const bc = (a.bldg || '').localeCompare(b.bldg || '', undefined, { numeric: true, sensitivity: 'base' });
                 if (bc !== 0) return bc;
                 const wc = (a.wing || '').localeCompare(b.wing || '', undefined, { numeric: true, sensitivity: 'base' });
                 if (wc !== 0) return wc;
+                const fc = (a.flat || '').localeCompare(b.flat || '', undefined, { numeric: true, sensitivity: 'base' });
+                if (fc !== 0) return fc;
                 return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
             });
             document.getElementById('listTitle').innerText = `${val} (${res.length})`;
@@ -3506,21 +3871,28 @@
         }
 
         // --- FOLLOW UP TRACKER ---
-        let fuFlatContext = null;
 
         function setFollowUpView(mode) {
-            const view = mode === 'queue' ? 'queue' : 'index';
+            const view = (mode === 'sweep' || mode === 'queue') ? 'queue' : 'index';
             const idxView = document.getElementById('fuIndexView');
             const qView = document.getElementById('fuQueueView');
             const idxBtn = document.getElementById('fuModeIndexBtn');
             const qBtn = document.getElementById('fuModeQueueBtn');
-            if (idxView) idxView.classList.toggle('hidden', view !== 'index');
-            if (qView) qView.classList.toggle('hidden', view !== 'queue');
+            if (idxView) {
+                idxView.classList.toggle('hidden', view !== 'index');
+                idxView.style.display = view === 'index' ? '' : 'none';
+            }
+            if (qView) {
+                qView.classList.toggle('hidden', view !== 'queue');
+                qView.style.display = view === 'queue' ? '' : 'none';
+            }
             if (idxBtn) idxBtn.classList.toggle('active', view === 'index');
             if (qBtn) qBtn.classList.toggle('active', view === 'queue');
             try { localStorage.setItem('COLONY_FU_VIEW', view); } catch { }
-            if (view === 'index') renderColonyIndex();
-            else renderFollowUps();
+            if (view === 'index') {
+                fuScopedFlat = null;
+                renderColonyIndex();
+            } else renderFollowUps();
         }
 
         function findExistingFollowUpForPerson(memberId, memberName) {
@@ -3558,6 +3930,8 @@
             if (sel) sel.value = progress;
             syncFollowUpPills();
             renderFollowUps();
+            renderFollowUpReasonPills();
+            syncCustomReasonOptions();
         }
 
         function syncFollowUpPills() {
@@ -3567,16 +3941,187 @@
             });
         }
 
+        const DEFAULT_FU_REASONS = ['Waqt', 'Baqi Afraad', 'Locked', 'Emergency', 'Judna', 'Puraane', 'Nayi', 'Jamaat'];
+        let customFuReasons = safeReadJSON('COLONY_FU_REASONS_V1', []);
+        let fuSortMode = 'priority';
+        let editingFollowUpId = null;
+        let fuScopedFlat = null;
+
+        function clearFollowUpScope() {
+            fuScopedFlat = null;
+            renderFollowUps();
+        }
+
+        function getAllFollowUpReasons() {
+            const seen = new Set(DEFAULT_FU_REASONS.map(r => r.toLowerCase()));
+            const extra = (Array.isArray(customFuReasons) ? customFuReasons : []).filter(r => r && !seen.has(String(r).toLowerCase()));
+            return [...DEFAULT_FU_REASONS, ...extra];
+        }
+
+        function getFollowUpReasonClass(reason) {
+            const r = String(reason || '');
+            if (r === 'Emergency') return 'reason-emergency';
+            if (r === 'Waqt' || r === 'Appointment') return 'reason-waqt';
+            if (r === 'Locked' || r === 'Locked / Retry') return 'reason-locked';
+            if (r === 'Baqi Afraad' || r === 'Other Men Left') return 'reason-baqi';
+            if (r === 'Judna' || r === 'Judna / Masjid' || r === '5 Aamaal') return 'reason-judna';
+            if (r === 'Puraane') return 'reason-puraane';
+            if (r === 'Nayi' || r === 'New') return 'reason-nayi';
+            if (r.startsWith('Jamaat')) return 'reason-jamaat';
+            return 'reason-custom';
+        }
+
+        function renderFollowUpReasonPills() {
+            const box = document.getElementById('fuReasonPills');
+            if (!box) return;
+            const current = document.getElementById('fuFilterReason')?.value || 'All';
+            const reasons = getAllFollowUpReasons();
+            box.innerHTML = [
+                `<button type="button" class="fu-pill ${current === 'All' ? 'active' : ''}" data-reason="All" onclick="setFollowUpReasonFilter('All')">All</button>`,
+                ...reasons.map(r => `<button type="button" class="fu-pill ${getFollowUpReasonClass(r)} ${current === r ? 'active' : ''}" data-reason="${escapeHTML(r)}" onclick="setFollowUpReasonFilter('${escapeHTML(r).replace(/'/g, "\\'")}')">${escapeHTML(r)}</button>`),
+                `<button type="button" class="fu-pill fu-pill-add" aria-label="Add custom reason" title="Add custom reason" onclick="openAddReasonModal()">+</button>`
+            ].join('');
+        }
+
+        function syncCustomReasonOptions() {
+            const manual = getAllFollowUpReasons().filter(r => r !== 'Jamaat');
+            ['flatFuReason', 'editFuReason'].forEach(id => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                const prev = sel.value;
+                const opts = id === 'editFuReason' ? [...manual, 'Jamaat'] : manual;
+                sel.innerHTML = opts.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join('');
+                if (prev && opts.includes(prev)) sel.value = prev;
+            });
+        }
+
+        function openAddReasonModal() {
+            const inp = document.getElementById('newCustomReason');
+            if (inp) inp.value = '';
+            const m = document.getElementById('addReasonModal');
+            if (m) m.style.display = 'flex';
+            if (inp) inp.focus();
+        }
+
+        function closeAddReasonModal() {
+            const m = document.getElementById('addReasonModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function saveCustomReason() {
+            const val = (document.getElementById('newCustomReason')?.value || '').trim().replace(/\s+/g, ' ');
+            if (!val) {
+                showToast('Enter a reason name', 'error');
+                return;
+            }
+            const exists = getAllFollowUpReasons().some(r => r.toLowerCase() === val.toLowerCase());
+            if (!exists) {
+                customFuReasons.push(val);
+                safeSetItem('COLONY_FU_REASONS_V1', customFuReasons);
+            }
+            closeAddReasonModal();
+            renderFollowUpReasonPills();
+            syncCustomReasonOptions();
+            showToast(`Added reason "${val}"`, 'success');
+        }
+
+        function setFollowUpReasonFilter(reason) {
+            const sel = document.getElementById('fuFilterReason');
+            if (sel) sel.value = reason;
+            document.querySelectorAll('#fuReasonPills .fu-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.reason === reason);
+            });
+            renderFollowUps();
+            renderFollowUpReasonPills();
+            syncCustomReasonOptions();
+        }
+
+        function toggleFollowUpDoneView() {
+            const sel = document.getElementById('fuFilterStatus');
+            const btn = document.getElementById('fuToggleDoneBtn');
+            if (!sel || !btn) return;
+            const next = sel.value === 'D' ? 'Open' : 'D';
+            sel.value = next;
+            btn.textContent = next === 'D' ? 'Done' : 'Open';
+            btn.classList.toggle('active', next === 'D');
+            renderFollowUps();
+            renderFollowUpReasonPills();
+            syncCustomReasonOptions();
+        }
+
+        function toggleFollowUpSort() {
+            fuSortMode = fuSortMode === 'bldg' ? 'priority' : 'bldg';
+            const btn = document.getElementById('fuSortBtn');
+            if (btn) btn.textContent = fuSortMode === 'bldg' ? 'By Bldg' : 'Priority';
+            renderFollowUps();
+            renderFollowUpReasonPills();
+            syncCustomReasonOptions();
+        }
+
+        function openEditFollowUpModal(id) {
+            const item = followups.find(f => f.id === id);
+            if (!item) return;
+            editingFollowUpId = id;
+            const norm = normalizeFollowUpRecord(item);
+            const rSel = document.getElementById('editFuReason');
+            if (rSel) {
+                const legacyMap = { 'Appointment': 'Waqt', 'Locked / Retry': 'Locked', 'Other Men Left': 'Baqi Afraad', 'Judna / Masjid': 'Judna', '5 Aamaal': 'Judna', 'New': 'Nayi' };
+                const val = legacyMap[norm.reason] || norm.reason;
+                rSel.value = Array.from(rSel.options).some(o => o.value === val) ? val : 'Waqt';
+            }
+            const dEl = document.getElementById('editFuDate');
+            if (dEl) dEl.value = norm.due || getLocalDateStr();
+            const nEl = document.getElementById('editFuNote');
+            if (nEl) nEl.value = norm.note || '';
+            const m = document.getElementById('editFollowUpModal');
+            if (m) m.style.display = 'flex';
+        }
+
+        function closeEditFollowUpModal() {
+            const m = document.getElementById('editFollowUpModal');
+            if (m) m.style.display = 'none';
+            editingFollowUpId = null;
+        }
+
+        function saveEditedFollowUp() {
+            if (!editingFollowUpId) return;
+            const item = followups.find(f => f.id === editingFollowUpId);
+            if (!item) return;
+            item.reason = document.getElementById('editFuReason')?.value || item.reason;
+            item.due = document.getElementById('editFuDate')?.value || item.due;
+            item.note = (document.getElementById('editFuNote')?.value || '').trim();
+            item.updatedAt = new Date().toISOString();
+            saveFollowUps();
+            closeEditFollowUpModal();
+            renderFollowUps();
+            renderFollowUpReasonPills();
+            syncCustomReasonOptions();
+            if (typeof renderColonyIndex === 'function') renderColonyIndex();
+            showToast('Follow-up updated', 'success');
+        }
+
         function setFollowUpProgress(id, progress) {
             const item = followups.find(f => f.id === id);
             if (!item || !['P', 'I', 'D'].includes(progress)) return;
             const norm = normalizeFollowUpRecord(item);
-            item.reason = norm.reason;
-            item.progress = progress;
-            item.updatedAt = new Date().toISOString();
-            saveFollowUps();
-            renderFollowUps();
-            if (typeof renderColonyIndex === 'function') renderColonyIndex();
+            if (norm.progress === 'D') return;
+            const applyProgress = () => {
+                item.reason = norm.reason;
+                item.progress = progress;
+                if (progress === 'D') item.doneAt = getLocalDateStr();
+                item.updatedAt = new Date().toISOString();
+                saveFollowUps();
+                renderFollowUps();
+                if (document.getElementById('flatFollowUpModal')?.style.display === 'flex') {
+                    renderFlatFollowUpModalList();
+                }
+                if (typeof renderColonyIndex === 'function') renderColonyIndex();
+            };
+            if (progress === 'D') {
+                showConfirm("Mark Follow-Up Done?", "Once marked Done, this follow-up will be locked and cannot be moved back. Continue?", applyProgress);
+            } else {
+                applyProgress();
+            }
         }
 
         function deleteFollowUp(id) {
@@ -3584,6 +4129,8 @@
                 followups.splice(0, followups.length, ...followups.filter(f => f.id !== id));
                 saveFollowUps();
                 renderFollowUps();
+                renderFollowUpReasonPills();
+                syncCustomReasonOptions();
                 if (typeof renderColonyIndex === 'function') renderColonyIndex();
                 showToast("Follow-up removed", "info");
             });
@@ -3591,15 +4138,39 @@
 
         function renderFollowUps() {
             const list = document.getElementById('followupList');
+            const allNormalized = followups.map(normalizeFollowUpRecord);
+            const openCount = allNormalized.filter(item => item.progress !== 'D').length;
+            const qBtn = document.getElementById('fuModeQueueBtn');
+            if (qBtn) qBtn.textContent = openCount > 0 ? `Action Queue (${openCount})` : 'Action Queue';
             if (!list) return;
-            const filterProgress = document.getElementById('fuFilterStatus')?.value || 'All';
+
+            const filterProgress = document.getElementById('fuFilterStatus')?.value || 'Open';
             const filterReason = document.getElementById('fuFilterReason')?.value || 'All';
             const search = (document.getElementById('fuSearch')?.value || '').trim().toLowerCase();
+            const today = getLocalDateStr();
 
-            const filtered = followups.map(normalizeFollowUpRecord).filter(item => {
-                const progOk = filterProgress === 'All' || item.progress === filterProgress;
-                const reasonOk = filterReason === 'All' ||
-                    (filterReason === 'Jamaat' ? item.reason.startsWith('Jamaat') : item.reason === filterReason);
+            const filtered = allNormalized.filter(item => {
+                if (fuScopedFlat) {
+                    const bOk = normalizeHouseValue(item.bldg) === normalizeHouseValue(fuScopedFlat.bldg);
+                    const wOk = normalizeHouseValue(item.wing) === normalizeHouseValue(fuScopedFlat.wing);
+                    const fOk = normalizeHouseValue(item.flat) === normalizeHouseValue(fuScopedFlat.flat);
+                    return bOk && wOk && fOk;
+                }
+                const progOk = filterProgress === 'All'
+                    ? true
+                    : filterProgress === 'Open'
+                        ? item.progress !== 'D'
+                        : item.progress === filterProgress;
+                const reasonOk = filterReason === 'All' || (() => {
+                    const r = item.reason;
+                    if (filterReason === 'Jamaat') return r.startsWith('Jamaat');
+                    if (filterReason === 'Waqt') return r === 'Waqt' || r === 'Appointment';
+                    if (filterReason === 'Locked') return r === 'Locked' || r === 'Locked / Retry';
+                    if (filterReason === 'Baqi Afraad') return r === 'Baqi Afraad' || r === 'Other Men Left';
+                    if (filterReason === 'Judna') return r === 'Judna' || r === 'Judna / Masjid' || r === '5 Aamaal';
+                    if (filterReason === 'Nayi') return r === 'Nayi' || r === 'New';
+                    return r === filterReason;
+                })();
                 const addrText = [item.bldg, item.wing, item.floor, item.flat].filter(Boolean).join(' ').toLowerCase();
                 const textOk = !search ||
                     (item.member || '').toLowerCase().includes(search) ||
@@ -3607,49 +4178,76 @@
                     addrText.includes(search) ||
                     (item.note || '').toLowerCase().includes(search);
                 return progOk && reasonOk && textOk;
+            }).sort((a, b) => {
+                if (fuSortMode === 'bldg') return smartSort(a, b);
+                const aEm = a.reason === 'Emergency' && a.progress !== 'D' ? 1 : 0;
+                const bEm = b.reason === 'Emergency' && b.progress !== 'D' ? 1 : 0;
+                if (aEm !== bEm) return bEm - aEm;
+                const aDue = a.due || '9999-12-31';
+                const bDue = b.due || '9999-12-31';
+                if (aDue !== bDue) return aDue.localeCompare(bDue);
+                return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
             });
 
+            const scopeBar = fuScopedFlat
+                ? `<div class="fu-scope-bar"><span>Showing: <strong>${escapeHTML([fuScopedFlat.bldg, fuScopedFlat.wing ? `Wing ${fuScopedFlat.wing}` : '', `Flat #${fuScopedFlat.flat}`].filter(Boolean).join(' · '))}</strong></span><button type="button" class="btn-sec btn-compact-inline" onclick="clearFollowUpScope()">Show All</button></div>`
+                : '';
+
             if (filtered.length === 0) {
-                list.innerHTML = '<p style="color:#666; text-align:center; font-size:13px;">No follow-up items found.</p>';
+                list.innerHTML = scopeBar + '<p style="color:#666; text-align:center; font-size:13px; padding:18px 0;">No follow-up items found.</p>';
                 return;
             }
 
-            list.innerHTML = filtered.map(item => {
+            list.innerHTML = scopeBar + filtered.map(item => {
                 const r = item.reason;
-                const badgeClass = r === 'Emergency'
-                    ? 'emergency'
-                    : r.startsWith('Jamaat')
-                        ? 'jamaat'
-                        : 'pending';
-                const addr = [item.bldg, item.wing ? `Wing ${item.wing}` : '', item.floor ? `Fl ${item.floor}` : '', item.flat ? `#${item.flat}` : ''].filter(Boolean).join(' • ');
-                const noteRaw = String(item.note || '');
-                const dashIdx = noteRaw.indexOf(' — ');
-                const noteHtml = dashIdx > -1
-                    ? `<span class="fu-note-l1">${escapeHTML(noteRaw.slice(0, dashIdx))}</span><span class="fu-note-l2">${escapeHTML(noteRaw.slice(dashIdx + 1))}</span>`
-                    : `<span class="fu-note-l1">${escapeHTML(noteRaw)}</span>`;
+                const reasonClass = getFollowUpReasonClass(r);
+                const metaParts = [
+                    item.bldg,
+                    item.wing ? `W${item.wing}` : '',
+                    item.flat ? `#${item.flat}` : '',
+                    item.metWith ? `Met: ${item.metWith}` : ''
+                ].filter(Boolean);
+                let dueHtml = '';
+                if (item.progress === 'D') {
+                    dueHtml = `<span>Done: ${escapeHTML(item.doneAt || item.due || '')}</span>`;
+                } else if (item.due) {
+                    if (item.due < today) {
+                        dueHtml = `<span class="fu-due-overdue">Overdue · ${escapeHTML(item.due)}</span>`;
+                    } else if (item.due === today) {
+                        dueHtml = `<span class="fu-due-today">Today</span>`;
+                    } else {
+                        dueHtml = `<span>${escapeHTML(item.due)}</span>`;
+                    }
+                }
+                const metaHtml = [
+                    metaParts.length ? `<span>${escapeHTML(metaParts.join(' · '))}</span>` : '',
+                    dueHtml
+                ].filter(Boolean).join(' · ');
+                const memberRec = item.memberId ? db.find(x => x.id === item.memberId) : null;
+                const telHref = memberRec?.contact ? `tel:${escapeHTML(String(memberRec.contact).replace(/[^0-9+]/g, ''))}` : '';
+                const callBtn = telHref ? `<a class="btn-sec btn-icon fu-call-btn" href="${telHref}" aria-label="Call ${escapeHTML(item.member || 'member')}" title="Call"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>` : '';
+                const nameClick = item.memberId ? `onclick="viewProfile('${escapeHTML(item.memberId)}')" style="cursor:pointer;"` : '';
+                const noteText = String(item.note || '').trim();
                 return `
-                    <div class="list-card followup-card ${badgeClass === 'emergency' ? 'is-emergency' : ''}">
-                        <div class="fu-line-row fu-card-top">
-                            <strong class="fu-row-name">${escapeHTML(item.member)}</strong>
-                            <button type="button" class="btn-danger btn-icon fu-del-btn" aria-label="Delete follow-up" title="Delete follow-up" onclick="deleteFollowUp('${item.id}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-trash"></use></svg></button>
+                    <div class="fu-card ${r === 'Emergency' ? 'is-emergency' : ''}">
+                        <div class="fu-card-head">
+                            <strong class="fu-card-name" ${nameClick}>${escapeHTML(item.member || 'Follow-Up')}</strong>
+                            <span class="followup-badge ${reasonClass}">${escapeHTML(r)}</span>
                         </div>
-                        <div class="fu-line-row">
-                            <div class="followup-meta fu-row-meta1">
-                                <span class="followup-badge ${badgeClass}">${escapeHTML(r)}</span>
-                                ${item.due ? `<span class="fu-tag">${escapeHTML(item.due)}</span>` : ''}
-                            </div>
-                            <button type="button" class="pid-btn ${item.progress === 'P' ? 'active p' : ''}" title="Pending" onclick="setFollowUpProgress('${item.id}','P')">P</button>
-                        </div>
-                        <div class="fu-line-row">
-                            <div class="followup-meta fu-row-meta2">
-                                ${addr ? `<span class="fu-tag">${escapeHTML(addr)}</span>` : ''}
-                                ${item.metWith ? `<span class="fu-tag">Met: ${escapeHTML(item.metWith)}</span>` : ''}
-                            </div>
-                            <button type="button" class="pid-btn ${item.progress === 'I' ? 'active i' : ''}" title="In Progress" onclick="setFollowUpProgress('${item.id}','I')">I</button>
-                        </div>
-                        <div class="fu-line-row fu-line-note">
-                            <div class="fu-row-note">${noteHtml}</div>
-                            <button type="button" class="pid-btn fu-d-btn ${item.progress === 'D' ? 'active d' : ''}" title="Done" onclick="setFollowUpProgress('${item.id}','D')">D</button>
+                        ${metaHtml ? `<div class="fu-card-meta">${metaHtml}</div>` : ''}
+                        ${noteText ? `<div class="fu-card-note">${escapeHTML(noteText)}</div>` : ''}
+                        <div class="fu-card-actions">
+                            ${item.progress === 'D'
+                        ? `<div class="fu-done-locked">✓ Done · ${escapeHTML(item.doneAt || item.due || '')}</div>`
+                        : `<div class="fu-seg">
+                                    <button type="button" class="fu-seg-btn ${item.progress === 'P' ? 'active p' : ''}" onclick="setFollowUpProgress('${item.id}','P')">Baqi</button>
+                                    <button type="button" class="fu-seg-btn ${item.progress === 'I' ? 'active i' : ''}" onclick="setFollowUpProgress('${item.id}','I')">Jaari</button>
+                                    <button type="button" class="fu-seg-btn ${item.progress === 'D' ? 'active d' : ''}" onclick="setFollowUpProgress('${item.id}','D')">Done ✓</button>
+                                </div>`
+                    }
+                            ${callBtn}
+                            ${item.progress === 'D' ? '' : `<button type="button" class="btn-sec btn-icon fu-call-btn" aria-label="Edit follow-up" title="Edit follow-up" onclick="openEditFollowUpModal('${item.id}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-edit"></use></svg></button>`}
+                            <button type="button" class="btn-text-danger btn-icon fu-call-btn" aria-label="Delete follow-up" title="Delete follow-up" onclick="deleteFollowUp('${item.id}')"><svg class="btn-svg" aria-hidden="true"><use href="#svg-trash"></use></svg></button>
                         </div>
                     </div>
                 `;
@@ -3773,21 +4371,29 @@
 
         function loadDropdowns() {
             const buildings = config.buildings.map(b => b.name);
-            document.getElementById('bldgOptions').innerHTML = buildings.map(v => `<option value="${v}"></option>`).join('');
-            document.getElementById('familyBldgOptions').innerHTML = buildings.map(v => `<option value="${v}"></option>`).join('');
+            const bldgOpts = document.getElementById('bldgOptions');
+            if (bldgOpts) bldgOpts.innerHTML = buildings.map(v => `<option value="${v}"></option>`).join('');
+            const fBldgOpts = document.getElementById('familyBldgOptions');
+            if (fBldgOpts) fBldgOpts.innerHTML = buildings.map(v => `<option value="${v}"></option>`).join('');
             syncWings();
             syncFWings();
         }
 
         function syncWings() {
-            const term = document.getElementById('bldgSelect').value.trim().toLowerCase();
+            const bldgEl = document.getElementById('bldgSelect');
+            const wingOpts = document.getElementById('wingOptions');
+            if (!bldgEl || !wingOpts) return;
+            const term = bldgEl.value.trim().toLowerCase();
             const matches = config.buildings.filter(x => x.name.toLowerCase().includes(term));
             const wings = [...new Set(matches.flatMap(x => x.wings || []))];
-            document.getElementById('wingOptions').innerHTML = wings.map(w => `<option value="${w}"></option>`).join('');
+            wingOpts.innerHTML = wings.map(w => `<option value="${w}"></option>`).join('');
         }
 
         function syncFWings() {
-            const term = document.getElementById('fBldgSelect').value.trim().toLowerCase();
+            const fBldgEl = document.getElementById('fBldgSelect');
+            const fWingOpts = document.getElementById('familyWingOptions');
+            if (!fBldgEl || !fWingOpts) return;
+            const term = fBldgEl.value.trim().toLowerCase();
             const matches = config.buildings.filter(x => x.name.toLowerCase().includes(term));
             const wings = [...new Set(matches.flatMap(x => x.wings || []))];
             document.getElementById('familyWingOptions').innerHTML = wings.map(w => `<option value="${w}"></option>`).join('');
@@ -3986,6 +4592,8 @@
             const cleanFloor = floor === 'Ground' ? '0' : (numFloor ? numFloor[0] : '');
             activeFlatFollowUpTarget = { bldg, wing: cleanWing, floor: cleanFloor, flat };
             document.getElementById('flatFollowUpAddr').textContent = [bldg, cleanWing ? `Wing ${cleanWing}` : '', floor, `Flat ${flat}`].filter(Boolean).join(' • ');
+            const openBtn = document.getElementById('flatFuOpenQueueBtn');
+            if (openBtn) openBtn.onclick = () => openFlatInActionQueue(bldg, cleanWing, flat);
             renderFlatFollowUpModalList();
             document.getElementById('flatFollowUpModal').style.display = 'flex';
         }
@@ -4010,6 +4618,7 @@
             const members = db.filter(r =>
                 normalizeHouseValue(r.bldg) === normalizeHouseValue(bldg) &&
                 normalizeHouseValue(r.wing) === normalizeHouseValue(cleanWing) &&
+                (!cleanFloor || normalizeHouseValue(r.floor) === normalizeHouseValue(cleanFloor)) &&
                 normalizeHouseValue(r.flat) === normalizeHouseValue(flat)
             );
             const memSel = document.getElementById('flatFuMember');
@@ -4018,8 +4627,8 @@
                     ? members.map(m => `<option value="${escapeHTML(m.id)}" data-name="${escapeHTML(m.name)}">${escapeHTML(m.name)} (${escapeHTML(m.type)})</option>`).join('')
                     : `<option value="" data-name="${escapeHTML(`${bldg} #${flat}`)}">${escapeHTML(`${bldg} #${flat}`)}</option>`;
             }
-            document.getElementById('flatFuDate').value = new Date().toISOString().split('T')[0];
-            document.getElementById('flatFuReason').value = 'Judna';
+            document.getElementById('flatFuDate').value = getLocalDateStr();
+            document.getElementById('flatFuReason').value = 'Waqt';
             document.getElementById('flatFuNote').value = '';
             document.getElementById('flatAddFollowUpModal').style.display = 'flex';
         }
@@ -4051,19 +4660,37 @@
             );
             const box = document.getElementById('flatFollowUpList');
             box.innerHTML = flatFollowups.length
-                ? flatFollowups.map(f => `
-                    <div class="jd-detail-item" style="text-align:left; display:flex; flex-direction:column; gap:8px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                            <strong style="margin:0;">${escapeHTML(f.member || 'Flat Follow-Up')}</strong>
-                            <button type="button" class="followup-badge ${f.progress === 'D' ? 'done' : 'pending'}" style="cursor:pointer; border:none;" title="Toggle Visited / To Visit" onclick="toggleFlatFollowUpProgress('${f.id}')">${f.progress === 'D' ? 'Visited ✓' : 'To Visit'}</button>
+                ? flatFollowups.map(f => {
+                    const statusText = f.progress === 'D' ? 'Done ✓' : f.progress === 'I' ? 'Jaari' : 'Baqi';
+                    const dateText = f.progress === 'D' ? `Done: ${f.doneAt || f.due || ''}` : (f.due || '');
+                    return `
+                    <div class="flat-fu-ro-card">
+                        <div class="flat-fu-ro-head">
+                            <div class="flat-fu-ro-left">
+                                <strong>${escapeHTML(f.member || 'Flat Follow-Up')}</strong>
+                                <small>${[dateText, statusText].filter(Boolean).map(escapeHTML).join(' · ')}</small>
+                            </div>
+                            <span class="followup-badge flat-fu-ro-badge ${getFollowUpReasonClass(f.reason)}">${escapeHTML(f.reason)}</span>
                         </div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                            <span class="fu-tag">${escapeHTML(f.reason)}</span>
-                            ${f.due ? `<span class="fu-tag">${escapeHTML(f.due)}</span>` : ''}
-                        </div>
-                        ${f.note ? `<div style="color:var(--muted); font-size:12px; line-height:1.4; text-align:left;">${escapeHTML(f.note)}</div>` : ''}
-                    </div>`).join('')
+                        ${f.metWith ? `<div style="color:var(--muted); font-size:12px;">Met: ${escapeHTML(f.metWith)}</div>` : ''}
+                        ${f.note ? `<div style="color:var(--text); opacity:0.85; font-size:12px; line-height:1.4;">${escapeHTML(f.note)}</div>` : ''}
+                    </div>`;
+                }).join('')
                 : '<p style="color:#777; font-size:13px;">No follow-ups or visits logged yet.</p>';
+        }
+
+        function openFlatInActionQueue(bldg, wing, flat) {
+            closeFlatFollowUpModal();
+            fuScopedFlat = { bldg: bldg || '', wing: wing || '', flat: flat || '' };
+            const statusEl = document.getElementById('fuFilterStatus');
+            if (statusEl) statusEl.value = 'All';
+            const reasonEl = document.getElementById('fuFilterReason');
+            if (reasonEl) reasonEl.value = 'All';
+            const s = document.getElementById('fuSearch');
+            if (s) s.value = '';
+            setFollowUpView('queue');
+            renderFollowUpReasonPills();
+            renderFollowUps();
         }
 
         function closeFlatFollowUpModal() {
@@ -4102,6 +4729,8 @@
             document.getElementById('flatFuNote').value = '';
             closeFlatAddFollowUpModal();
             renderFollowUps();
+            renderFollowUpReasonPills();
+            syncCustomReasonOptions();
             renderColonyIndex();
             showToast(`Follow-up added for ${member}`, "success");
         }
@@ -4125,6 +4754,7 @@
             const members = db.filter(r =>
                 normalizeHouseValue(r.bldg) === normalizeHouseValue(bldg) &&
                 normalizeHouseValue(r.wing) === normalizeHouseValue(cleanWing) &&
+                (!cleanFloor || normalizeHouseValue(r.floor) === normalizeHouseValue(cleanFloor)) &&
                 normalizeHouseValue(r.flat) === normalizeHouseValue(flat)
             );
             const sel = document.getElementById('flatMetSelect');
@@ -4139,7 +4769,7 @@
                 custom.classList.add('hidden');
             }
             custom.value = '';
-            document.getElementById('flatMetDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('flatMetDate').value = getLocalDateStr();
             document.getElementById('flatMetNote').value = '';
             document.getElementById('flatMetModal').style.display = 'flex';
         }
@@ -4181,15 +4811,20 @@
             saveFollowUps();
             closeFlatMetModal();
             renderFollowUps();
+            renderFollowUpReasonPills();
+            syncCustomReasonOptions();
             renderColonyIndex();
             showToast(`Visit logged for Flat #${flat}`, "success");
         }
 
         function openFlatInspectModal(bldg, wing, floor, flat) {
             const cleanWing = wing === 'Unassigned / Main' ? '' : (wing || '');
+            const numFloor = String(floor || '').match(/\d+/);
+            const cleanFloor = floor === 'Ground' ? '0' : (numFloor ? numFloor[0] : normalizeHouseValue(floor || ''));
             const members = db.filter(r =>
                 normalizeHouseValue(r.bldg) === normalizeHouseValue(bldg) &&
                 normalizeHouseValue(r.wing) === normalizeHouseValue(cleanWing) &&
+                (!cleanFloor || normalizeHouseValue(r.floor || '') === normalizeHouseValue(cleanFloor)) &&
                 normalizeHouseValue(r.flat) === normalizeHouseValue(flat)
             );
             document.getElementById('flatInspectTitle').textContent = `${bldg} ${cleanWing ? `Wing ${cleanWing} ` : ''}• Flat ${flat}`;
@@ -4233,26 +4868,38 @@
                     const k = normalizeHouseValue(r.bldg);
                     if (k && !map.has(k)) map.set(k, r.bldg);
                 });
-                const bldgs = [...map.values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-                if (!bldgs.length) {
-                    listEl.innerHTML = '<p style="color:#666; text-align:center; font-size:13px;">No buildings found.</p>';
-                    return;
-                }
-                listEl.innerHTML = bldgs.map(name => {
+                const bldgMeta = [...map.values()].map(name => {
                     const norm = normalizeHouseValue(name);
                     const recs = allRecs.filter(r => normalizeHouseValue(r.bldg) === norm);
                     const flatCount = new Set(recs.map(r => `${normalizeHouseValue(r.wing)}|${normalizeHouseValue(r.flat)}`).filter(k => !k.endsWith('|'))).size;
                     const alerts = countFollowUpAlerts(name);
+                    const isActive = recs.length > 0 || alerts.open > 0 || alerts.emergency > 0;
+                    return { name, recsCount: recs.length, flatCount, alerts, isActive };
+                }).sort((a, b) => {
+                    if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+                    return a.name.localeCompare(b.name, undefined, { numeric: true });
+                });
+                if (!bldgMeta.length) {
+                    listEl.innerHTML = '<p style="color:#666; text-align:center; font-size:13px;">No buildings found.</p>';
+                    return;
+                }
+                const emptyCount = bldgMeta.filter(b => !b.isActive).length;
+                const visibleBldgs = window.showEmptyBuildings ? bldgMeta : bldgMeta.filter(b => b.isActive);
+                let html = visibleBldgs.map(({ name, recsCount, flatCount, alerts }) => {
                     const badge = alerts.emergency ? `<span class="followup-badge emergency">${alerts.emergency} Emergency</span>` : alerts.open ? `<span class="followup-badge pending">${alerts.open} Open</span>` : '';
                     return `
                         <div class="index-row" onclick="indexSelectBuilding('${escapeHTML(name).replace(/'/g, "\\'")}')">
                             <div>
                                 <strong>${escapeHTML(name)}</strong>
-                                <small>${flatCount} Flats • ${recs.length} Records</small>
+                                <small>${flatCount} Flats • ${recsCount} Records</small>
                             </div>
                             <div class="index-row-right">${badge}<span class="index-chevron">›</span></div>
                         </div>`;
                 }).join('');
+                if (emptyCount > 0) {
+                    html += `<button type="button" class="entry-collapse-toggle" style="margin-top:8px;" onclick="window.showEmptyBuildings=!window.showEmptyBuildings;renderColonyIndex()">${window.showEmptyBuildings ? 'Hide empty buildings' : `+ Show ${emptyCount} empty building${emptyCount > 1 ? 's' : ''}`}</button>`;
+                }
+                listEl.innerHTML = html;
                 return;
             }
 
@@ -4392,6 +5039,8 @@
                 if (!Array.isArray(followups)) followups = [];
                 window.followups = followups;
                 renderFollowUps();
+                renderFollowUpReasonPills();
+                syncCustomReasonOptions();
             }
         });
     </script>

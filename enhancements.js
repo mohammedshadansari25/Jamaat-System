@@ -1,5 +1,5 @@
 (() => {
-  "strict";
+  "use strict";
 
   const keyDb = "COLONY_DATA_V6";
   const keyConfig = "COLONY_CONFIG_V6";
@@ -511,8 +511,8 @@
   }
 
   function setupStudentRules() {
-    const kidStandards = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "Hifz"];
-    const youthStandards = ["9th", "10th", "11th", "12th", "FY", "SY", "TY", "4th Year UG", "PG", "Hifz", "Aalim"];
+    const kidStandards = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"];
+    const youthStandards = ["8th", "9th", "10th", "11th", "12th", "FY", "SY", "TY", "4th Year UG", "PG", "Hifz", "Aalim"];
     const std = document.getElementById("talbaaStd");
     const category = document.getElementById("slot2Select");
     const syncYouthWaqtOptions = () => {
@@ -528,8 +528,8 @@
         const isYouth = category?.value === "Youth";
         const options = isYouth ? youthStandards : kidStandards;
         const current = std.value;
-        std.innerHTML = options.map((s) => `<option value="${s}">${s}</option>`).join("");
-        if (options.includes(current)) std.value = current;
+        std.innerHTML = '<option value="">Select Standard...</option>' + options.map((s) => `<option value="${s}">${s}</option>`).join("");
+        std.value = options.includes(current) ? current : "";
         syncYouthWaqtOptions();
       };
       renderStandards();
@@ -537,16 +537,11 @@
 
     if (std) {
       std.addEventListener("change", () => {
-        const kidGrade = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"].includes(std.value);
-        const youthGrade = ["9th", "10th", "11th", "12th", "FY", "SY", "TY", "4th Year UG", "PG", "Aalim"].includes(std.value);
+        const kidGrade = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"].includes(std.value);
+        const youthGrade = ["8th", "9th", "10th", "11th", "12th", "FY", "SY", "TY", "4th Year UG", "PG", "Hifz", "Aalim"].includes(std.value);
         if (kidGrade) category.value = "Kid";
         if (youthGrade) category.value = "Youth";
         if (typeof window.handleSlot2Change === "function") window.handleSlot2Change();
-        const isYouth = category.value === "Youth";
-        const options = isYouth ? youthStandards : kidStandards;
-        const current = std.value;
-        std.innerHTML = options.map((s) => `<option value="${s}">${s}</option>`).join("");
-        if (options.includes(current)) std.value = current;
         syncYouthWaqtOptions();
       });
     }
